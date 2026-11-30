@@ -204,7 +204,9 @@ git diff --check
 
 [CI](../.github/workflows/ci.yml) が生成した `public-site` artifactを、[デプロイ](../.github/workflows/deploy.yml) が対象コミットのままCloudflare Pagesへ配置します。Cloudflare側のGit連携からの直接デプロイを併用しない運用です。ホスティング設定を変更する際は管理画面でも確認してください。
 
-CIではpush・pull requestごとにactionlint、unit/data、公開用distの単一ビルドの順に実行し、ビルドジョブだけが `public-site` をアップロードします。その後Chromium・Firefox・WebKitのmatrixジョブを並列実行します。`fail-fast: false` で他ブラウザーの結果も残し、失敗時のHTML report・スクリーンショット・trace等は `playwright-diagnostics-<browser>` に分離します。最終 `test` ジョブは全ジョブのsuccessを要求し、失敗・キャンセル・タイムアウト・skipを成功にしません。artifactが保存済みでも、CI run全体が成功したmainへのpushだけがDeployの条件を満たします。DeployはそのCI run IDからartifactを取得し、同じ `head_sha` をcheckout・配信SHAに使用します。配信後は [Production smoke](../.github/workflows/production-smoke.yml)、全出典の到達性は [週次リンク検査](../.github/workflows/source-links.yml) で確認します。
+CIはPRの作成・再オープン・コミット更新時と、`main` へのpush時に起動します。PRを更新すると、そのPRで待機中または実行中の旧CIを中止し、最新の変更を検査します。`main` ではpushごとに独立して検査します。
+
+CIではactionlint、unit/data、公開用distの単一ビルドの順に実行し、ビルドジョブだけが `public-site` をアップロードします。その後Chromium・Firefox・WebKitのmatrixジョブを並列実行します。`fail-fast: false` で他ブラウザーの結果も残し、失敗時のHTML report・スクリーンショット・trace等は `playwright-diagnostics-<browser>` に分離します。最終 `test` ジョブは全ジョブのsuccessを要求し、失敗・キャンセル・タイムアウト・skipを成功にしません。artifactが保存済みでも、CI run全体が成功したmainへのpushだけがDeployの条件を満たします。DeployはそのCI run IDからartifactを取得し、同じ `head_sha` をcheckout・配信SHAに使用します。配信後は [Production smoke](../.github/workflows/production-smoke.yml)、全出典の到達性は [週次リンク検査](../.github/workflows/source-links.yml) で確認します。
 
 本番照合は [check-production.cjs](../scripts/check-production.cjs) が管理します。
 
