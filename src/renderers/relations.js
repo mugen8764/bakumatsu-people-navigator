@@ -109,15 +109,22 @@
     }
 
     function emptyMessage(person, status) {
-      const nearest = nearestSceneWithRelations(person.id);
       const peers = sharedEventPeers(person);
-      if (!nearest) {
+      if (!data.relations.some(relation => relation.a === person.id || relation.b === person.id)) {
         const incident = peers ? null : Object.values(data.incidents || {})
           .find(item => item.participants.some(member => member.personId === person.id));
         const incidentLink = incident ? `<button type="button" class="button subtle" data-relation-incident="${esc(incident.id)}">「${esc(incident.title)}」の関係者を見る</button>` : '';
         return `<div class="relation-empty"><strong>${esc(status.display)}の関係はまだ登録されていません</strong>${peers}${incidentLink}</div>`;
       }
-      return `<div class="relation-empty"><strong>この時点の主要関係はありません</strong><span>${esc(nearest.scene.year)}年「${esc(nearest.scene.title)}」では関係を表示できます。</span><button type="button" class="button subtle" data-relation-scene="${nearest.index}">その時点を見る</button>${peers}</div>`;
+      const title = state.relationType === 'all' ? 'この時点の主要関係はありません'
+        : `この時点に「${esc(state.relationType)}」の関係は登録されていません`;
+      const allCount = domain.relationsFor(person.id, state.scene).length;
+      const nearest = nearestSceneWithRelations(person.id);
+      const hints = [];
+      if (allCount) hints.push(`<span>「すべて」にすると、この時点の関係${allCount}件を表示できます。</span>`);
+      if (nearest) hints.push(`<span>${esc(nearest.scene.year)}年「${esc(nearest.scene.title)}」では関係を表示できます。</span><button type="button" class="button subtle" data-relation-scene="${nearest.index}">その時点を見る</button>`);
+      if (!hints.length) hints.push('<span>「すべて」にすると、関係が登録された時点を確認できます。</span>');
+      return `<div class="relation-empty"><strong>${title}</strong>${hints.join('')}${peers}</div>`;
     }
 
     function render() {
@@ -189,13 +196,14 @@
         const changeBadge = relation.start === state.scene && state.scene > 0 ? '<span class="relation-change-badge">この時点から</span>' : '';
         return `<div class="rel"><button type="button" data-graph-other="${esc(other.id)}">${esc(otherStatus.display)}</button> — <span class="relation-kind ${relationClass(relation.type)}">${esc(relation.label)}</span> ${changeBadge} ${shared.reviewBadge(relation.evidence)}<br><span class="muted">${esc(relation.text)}</span></div>`;
       }).join('');
-      $('#graphExplanation').innerHTML = relationItems || emptyMessage(person, status);
+      const empty = relations.length ? '' : emptyMessage(person, status);
+      $('#graphExplanation').innerHTML = relationItems || empty;
       $('#relationMobile').innerHTML = `<div class="relation-mobile-center"><span class="scene-person-avatar" style="background:${esc(shared.factionColor(status.faction))}">${esc(shared.factionShort(status.faction))}</span><span><small>中心人物</small><strong>${esc(status.display)}</strong><em>${esc(status.role)}</em></span></div>${relations.length ? relations.map(relation => {
         const other = domain.getPerson(relation.a === person.id ? relation.b : relation.a);
         const otherStatus = domain.statusAt(other, state.scene);
         const changeBadge = relation.start === state.scene && state.scene > 0 ? '<em class="relation-change-badge">この時点から</em>' : '';
         return `<button type="button" class="relation-mobile-card ${relationClass(relation.type)}" data-mobile-relation-person="${esc(other.id)}"><span class="relation-mobile-line"><i></i><b>${esc(relation.label)}</b></span><span class="scene-person-avatar" style="background:${esc(shared.factionColor(otherStatus.faction))}">${esc(shared.factionShort(otherStatus.faction))}</span><span><strong>${esc(otherStatus.display)}</strong>${changeBadge}<small>${esc(relation.text)}</small></span></button>`;
-      }).join('') : emptyMessage(person, status)}`;
+      }).join('') : empty}`;
       $$('[data-graph-other]').forEach(button => button.addEventListener('click', () => actions.selectPerson(button.dataset.graphOther, 'relations')));
       $$('[data-mobile-relation-person]').forEach(button => button.addEventListener('click', () => actions.selectPerson(button.dataset.mobileRelationPerson, 'relations')));
       $$('[data-relation-scene]').forEach(button => button.addEventListener('click', () => actions.setScene(button.dataset.relationScene)));
