@@ -169,10 +169,11 @@
     if (incident) {
       const participantIds = new Set(incident.participants.map(item => item.personId));
       const current = [options.personId, state.preferredPerson, state.selectedPerson].find(personId => participantIds.has(personId));
-      window.BM_STATE.choosePerson(state, current || incident.participants[0].personId);
+      window.BM_STATE.selectPerson(state, data, domain, current || incident.participants[0].personId);
+    } else {
+      window.BM_STATE.ensureSelections(state, data, domain);
     }
     state.view = 'events';
-    window.BM_STATE.ensureSelections(state, data, domain);
     renderAll({ historyMode: 'push' });
     const personCard = options.focusPerson && $$('#eventDetail .incident-person[data-event-person]')
       .find(button => button.dataset.eventPerson === options.personId);
