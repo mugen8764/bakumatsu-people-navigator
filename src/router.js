@@ -56,7 +56,7 @@
       selectedIncident: eventId,
       guide: hash.get('guide'),
       selectedFaction: linkedFaction(domain, hash, hasHash && incident) || safeGet(storage, 'bm.faction') || '幕府',
-      selectedPlace: hash.get('place') || safeGet(storage, 'bm.place') || ''
+      selectedPlace: (hasHash ? hash.get('place') : safeGet(storage, 'bm.place')) || ''
     };
   }
 

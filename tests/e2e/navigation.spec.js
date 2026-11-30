@@ -452,6 +452,21 @@ test('selecting a mapped place zooms its region and can return to Japan view', a
   await expect(page).not.toHaveURL(/place=/);
 });
 
+test('opening a national map link in a new tab keeps the national view after a place was saved', async ({ page, context }) => {
+  await page.goto('/#scene=1853-blackships&view=map&person=abe&faction=幕府');
+  await expect(page.locator('#historyMap')).toHaveAttribute('viewBox', '0 0 720 770');
+  const nationalUrl = page.url();
+  await page.locator('[data-map-place-name="edo"]').click();
+  await expect(page).toHaveURL(/place=edo/);
+  expect(await page.evaluate(() => localStorage.getItem('bm.place'))).toBe('edo');
+
+  const shared = await context.newPage();
+  await shared.goto(nationalUrl);
+  await expect(shared.locator('#historyMap')).toHaveAttribute('viewBox', '0 0 720 770');
+  await expect(shared.locator('#resetMapView')).toBeHidden();
+  await expect(shared).not.toHaveURL(/place=/);
+});
+
 test('map place selection survives scene and view redraws', async ({ page }) => {
   await page.goto('/#scene=1866-satcho&view=map&person=kido&faction=長州藩');
 
