@@ -160,8 +160,9 @@ npm run check:links -- --source archives_timeline --source ndl_modern_timeline
 2. 差分を確認し、正本JSONの意図した変更と生成物がそろっていることを確認する。
 3. 変更範囲に応じた上記の検査を行う。編集中は失敗箇所や変更箇所を絞って確認し、仕上げに必須の全体検査を行う。
 4. `npm run build:site` で公開検査を通し、生成したdistを確認する。公開する内容は `dist/` のみ。
-5. コミット・pushする。ドキュメントのみの変更はここで完了とし、push後のCI・デプロイ結果の確認や本番照合は行わない。
+5. コミット・pushする。ドキュメントのみの変更はここで検証を終え、PRをマージした場合は手順7へ進む。
 6. コード・データ・設定を変更した場合は、対象コミットのCI、Deploy to Cloudflare Pages、Production smokeを確認する。本番で変更箇所を実操作し、公開物が対象コミットに一致することを確認する。
+7. PRをマージした場合は、完了報告の前に[マージ後の整理](#マージ後の整理)を行う。
 
 着手時とコミット直前に `git status --short` を確認し、対象ファイルを明示してステージします。pushが他の更新との競合で拒否された場合はリモートの差分を確認し、force pushで上書きしません。取り込みで今回の変更に影響が出た場合は、該当する検査を再実行します。
 
@@ -170,6 +171,15 @@ npm run check:links -- --source archives_timeline --source ndl_modern_timeline
 ドキュメントや開発ツールだけの変更で歴史データや読み込むアセットが変わらない場合、`content:prepare` は不要で、コンテンツ版・アセット識別子を維持できます。生成物を手で調整して検査を通さないでください。
 
 `build:site` は `check:release` を含み、出力後にも `dist/` の参照ファイル・画像形式などを検査します。開発依存、テスト、スクリプト、`docs/`、`AGENTS.md` は配信しません。README・SOURCES・データ・スキーマは公開成果物に含まれます。これらから開発ドキュメントを参照するリンクはGitHubへ向けます。
+
+### マージ後の整理
+
+GitHubのリポジトリ設定で `Settings → General → Pull Requests → Automatically delete head branches` を有効にしています。このリポジトリの作業ブランチはPRのマージ後にGitHubが削除します。
+
+1. マージしたPRの作業ブランチ名と先端コミットを控え、`git fetch --prune origin` でリモート追跡情報を更新します。`git ls-remote --heads origin refs/heads/<作業ブランチ>` が成功し、出力が空ならリモートの削除は完了です。ブランチが残っている場合は保護ルールや継続利用の有無を確認します。
+2. `git worktree list` で常用の作業フォルダと今回専用のworktreeを特定します。常用フォルダが今回のブランチなら、変更がないことを確認して `git switch main` で戻します。`main` のフォルダで `git pull --ff-only origin main` を実行します。ローカルの作業ブランチの先端がPRの先端と一致し、`git merge-base --is-ancestor <作業ブランチ> origin/main` の終了コードが0であれば削除に進みます。
+3. 今回専用のworktreeは、`git status --short --untracked-files=all --ignored` とフォルダの中身を確認し、保存が必要なファイルや利用中の作業がなければ、別の作業フォルダから `git worktree remove "<対象パス>"` で削除します。通常の一時作業フォルダも、絶対パスと用途を確認し、不要になったものだけを削除します。常用フォルダと他の作業が使用中のフォルダは保持します。
+4. `main` のフォルダで `git branch -d -- <作業ブランチ>` を実行し、`git branch --list <作業ブランチ>` と `git worktree list` で結果を確認します。マージ後に追加されたコミットや手元の変更がある場合、またはsquash・rebaseなどで取り込みを確認できない場合は対象を保持し、理由を完了報告に記載します。
 
 ### 公開準備コマンド
 
