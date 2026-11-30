@@ -79,12 +79,18 @@
         const status = domain.statusAt(person, eventIndex);
         return `<button type="button" class="tag" data-event-person="${esc(id)}">${esc(status ? status.display : person.name)}</button>`;
       }).join('');
+      const factionButtons = event.factions.map(name => {
+        const index = domain.nearestSceneForFaction(name, state.scene);
+        const target = data.scenes[index];
+        const label = index === state.scene ? name : `${name}（${target.year}年「${target.title}」へ）`;
+        return `<button type="button" class="tag" data-event-faction="${esc(name)}">${esc(label)}</button>`;
+      }).join('');
       $('#eventDetail').innerHTML = `<div class="badges"><span class="badge">${esc(event.category)}</span><span class="badge">${esc(event.date)}</span></div><div class="section"><div class="detail-title">${esc(event.title)}</div><p>${esc(event.description)}</p></div>
       ${relatedEventPath(shared.scene().event)}
       <div class="event-block"><h3>背景・原因</h3><ul>${event.causes.map(cause => `<li>${esc(cause)}</li>`).join('')}</ul></div>
       <div class="event-block"><h3>主要な争点</h3><div class="tags">${event.issues.map(issue => `<span class="tag">${esc(issue)}</span>`).join('')}</div></div>
       <div class="event-block"><h3>関係人物</h3><div class="tags">${participantButtons}</div></div>
-      <div class="event-block"><h3>関係勢力</h3><div class="tags">${event.factions.map(name => `<button type="button" class="tag" data-event-faction="${esc(name)}">${esc(name)}</button>`).join('')}</div></div>
+      <div class="event-block"><h3>関係勢力</h3><div class="tags">${factionButtons}</div></div>
       <div class="event-block"><h3>結果・次への影響</h3><ul>${event.results.map(result => `<li>${esc(result)}</li>`).join('')}</ul></div>
       <div class="actions"><button type="button" class="button" id="eventToMap">地図で見る</button></div>
       <details class="source-disclosure section"><summary>参考資料を見る</summary><div class="source-list">${shared.sourceLinks(event.sources)}</div></details>`;
