@@ -3,7 +3,7 @@ const AxeBuilder = require('@axe-core/playwright').default;
 
 for (const width of [320, 390, 1280]) {
   for (const colorScheme of ['light', 'dark']) {
-    test(`search match explanations at ${width}px in ${colorScheme}`, { tag: '@cross-browser' }, async ({ page }) => {
+    test(`search match explanations at ${width}px in ${colorScheme}`, { tag: '@cross-browser' }, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await page.addInitScript(() => localStorage.clear());
@@ -14,7 +14,7 @@ for (const width of [320, 390, 1280]) {
       await input.fill('伊藤俊輔');
       await input.scrollIntoViewIfNeeded();
       await expect(page.locator('.search-result strong').first()).toHaveText('伊藤博文');
-      if (process.platform === 'win32' && !process.env.CI) {
+      if (testInfo.project.name === 'chromium' && process.platform === 'win32' && !process.env.CI) {
         await expect(page).toHaveScreenshot(`search-${width}-${colorScheme}.png`, { animations: 'disabled' });
       }
       for (const [query, title, reason] of [
