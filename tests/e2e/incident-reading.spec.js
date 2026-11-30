@@ -31,8 +31,10 @@ for (const width of [320,390,1280]) for (const colorScheme of ['light','dark']) 
     await expect(nav.getByRole('button',{name:/前の事件/})).toContainText(data.incidents['omiya-1867'].title);
     await expect(nav.getByRole('button',{name:/次の事件/})).toContainText(data.incidents['toba-fushimi-battle'].title);
     await nav.scrollIntoViewIfNeeded();
+    await nav.getByRole('button',{name:/前の事件/}).hover();
     expect((await new AxeBuilder({page}).include('.incident-reading').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
     if (width === 390 && testInfo.project.name === 'chromium' && process.platform === 'win32' && !process.env.CI) {
+      await page.mouse.move(0,0);
       await expect(nav).toHaveScreenshot(`incident-reading-${colorScheme}.png`, { animations: 'disabled' });
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
