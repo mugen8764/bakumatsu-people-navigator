@@ -5118,11 +5118,12 @@
       "endSceneId": "1862-bunkyu",
       "displayName": "近藤勇",
       "role": "天然理心流四代目宗家・試衛館主",
-      "factionId": "shinsengumi",
+      "factionId": "tennen-rishin-ryu",
       "stance": "前年に天然理心流四代目を継承し、江戸の試衛館を主宰する。",
       "importance": "浪士組への参加と京都上洛は翌1863年で、この時点ではまだ新選組局長ではない。",
       "evidence": {
         "sourceIds": [
+          "shinjuku_shieikan",
           "hino_shinsengumi_2003",
           "kyoto_shinsengumi_history"
         ],
@@ -5289,12 +5290,13 @@
       "startSceneId": "1862-bunkyu",
       "endSceneId": "1862-bunkyu",
       "displayName": "土方歳三",
-      "role": "天然理心流門人",
-      "factionId": "shinsengumi",
+      "role": "試衛館の天然理心流門人",
+      "factionId": "tennen-rishin-ryu",
       "stance": "天然理心流を修め、上洛前には実家の家伝薬販売を手伝っていた。",
       "importance": "浪士組への参加と京都上洛は翌1863年で、この時点ではまだ新選組副長ではない。",
       "evidence": {
         "sourceIds": [
+          "shinjuku_shieikan",
           "hino_shinsengumi_2003",
           "kyoto_shinsengumi_history"
         ],
