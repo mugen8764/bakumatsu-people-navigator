@@ -118,6 +118,15 @@ test('incident links and old URLs stay independent of stored incident context', 
   assert.equal(searchAll(data, '池田屋').find(item => item.type === '事件').id, 'ikedaya');
 });
 
+test('incident links select the participant faction unless a faction is explicit', () => {
+  const storage = { getItem: key => key === 'bm.faction' ? '幕府' : null };
+  for (const [params, faction] of [['', '薩摩藩'], ['&person=kido', '長州藩'], ['&faction=幕府', '幕府']]) {
+    const location = { hash: '#event=satcho-agreement' + params };
+    assert.equal(router.readInitialRoute(data, domain, { location, storage }).selectedFaction, faction);
+    assert.equal(router.readHashRoute(domain, location).selectedFaction, faction);
+  }
+});
+
 test('Okita and Nagakura do not carry fighting roles through illness, departure or beyond coverage', () => {
   assert.equal(domain.statusAt(domain.getPerson('okita'), 12).role, '療養中');
   assert.equal(domain.statusAt(domain.getPerson('okita'), 14), null);

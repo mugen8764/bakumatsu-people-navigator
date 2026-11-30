@@ -12,6 +12,7 @@
     "termIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
     "title": { "$ref": "#/$defs/text" },
     "date": { "$ref": "#/$defs/text" },
+    "readingDate": { "$ref": "#/$defs/text", "description": "同じ時点の読書順に使う、出典で確認した日付。表示日付と暦が混在する場合に、比較対象の暦をそろえて明記する。" },
     "summary": { "$ref": "#/$defs/text" },
     "stakes": { "$ref": "#/$defs/text" },
     "turningPoint": { "$ref": "#/$defs/text" },

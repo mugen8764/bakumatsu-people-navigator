@@ -20,7 +20,7 @@
     const incidents = Object.values(data.incidents || {});
 
     const dateParts = incident => {
-      const first = incident.date.split('／')[0].replace(/(\d{4}[^]*?)\d{4}[^]*/, '$1');
+      const first = (incident.readingDate || incident.date).split('／')[0].replace(/(\d{4}[^]*?)\d{4}[^]*/, '$1');
       return [Number(first.match(/^(\d{4})年?/)?.[1] || sceneById.get(incident.sceneId).year),
         Number(first.match(/(\d+)(?:[〜～-]\d+)?月/)?.[1] || 0), Number(first.match(/(\d+)(?:[〜～-]\d+)?日/)?.[1] || 0)];
     };

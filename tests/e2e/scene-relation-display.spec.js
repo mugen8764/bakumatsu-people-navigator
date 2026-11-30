@@ -1,6 +1,40 @@
 const { expect, test } = require('../support/test.cjs');
 const AxeBuilder = require('@axe-core/playwright').default;
 
+test('empty relations distinguish the selected type, another scene, and an unregistered person', { tag: '@cross-browser' }, async ({ page }) => {
+  await page.goto('/#scene=1853-blackships&view=relations&person=abe');
+  const type = page.locator('#relationType');
+  const count = page.locator('#metricRelations');
+  const empty = page.locator('#graphExplanation .relation-empty');
+  await expect(count).toHaveText('4');
+  await type.focus();
+  await type.press('End');
+  await expect(type).toHaveValue('親族');
+  await expect(type).toBeFocused();
+  await expect(count).toHaveText('0');
+  await expect(empty).toContainText('この時点に「親族」の関係は登録されていません');
+  await expect(empty).toContainText('この時点の関係4件');
+  await expect(page.locator('#relationMobile .relation-empty')).toHaveText(await empty.textContent());
+  await type.press('Home');
+  await expect(type).toHaveValue('all');
+  await expect(count).toHaveText('4');
+  await expect(page.locator('#graphExplanation [data-graph-other]')).toHaveCount(4);
+
+  await page.goto('/#scene=1862-bunkyu&view=relations&person=kondo');
+  await expect(empty).toContainText('この時点の主要関係はありません');
+  await type.selectOption('親族');
+  await expect(empty).toContainText('「すべて」にすると、関係が登録された時点を確認できます');
+  await type.selectOption('組織');
+  await empty.getByRole('button', { name: 'その時点を見る' }).press('Enter');
+  await expect(page).toHaveURL(/scene=1863-joi/);
+  await expect(type).toHaveValue('組織');
+  await expect(page.locator('#graphExplanation [data-graph-other]').first()).toBeVisible();
+
+  await page.goto('/#scene=1867-taisei&view=relations&person=mutsu-munemitsu');
+  await type.selectOption('親族');
+  await expect(empty).toContainText('陸奥陽之助の関係はまだ登録されていません');
+});
+
 for (const width of [320, 390, 1280]) {
   for (const colorScheme of ['light', 'dark']) {
     test(`relation display differences at ${width}px in ${colorScheme}`, { tag: '@cross-browser' }, async ({ page }, testInfo) => {

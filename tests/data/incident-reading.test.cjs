@@ -34,3 +34,18 @@ test('scene order takes priority; partial dates and equal dates keep determinist
   }
   assert.equal(sample.getIncident('coarse').date,'1867年');
 });
+
+test('the 1854 treaty precedes Shoin’s voyage in both reading routes', () => {
+  const treaty = data.incidents['friendship-treaty-1854'];
+  const voyage = data.incidents['shoin-voyage-attempt-1854'];
+  assert.equal(domain.incidentNeighbors(treaty.id)[1].id, voyage.id);
+  assert.equal(domain.incidentNeighbors(voyage.id)[0].id, treaty.id);
+
+  // The real events have no shared participant. Exercise the shared history
+  // sorter with a fixture in reverse registration order.
+  const incidents = Object.fromEntries([voyage, treaty].map(incident => [
+    incident.id, { ...incident, participants: [{ personId: 'sample' }] }
+  ]));
+  const history = createDomain({ ...data, incidents }).incidentHistoryFor('sample');
+  assert.deepEqual(history.map(entry => entry.incident.date), [treaty.date, voyage.date]);
+});

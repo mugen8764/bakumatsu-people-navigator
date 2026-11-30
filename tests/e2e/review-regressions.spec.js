@@ -63,6 +63,31 @@ for (const composing of [{ isComposing: true }, { keyCode: 229 }]) {
   });
 }
 
+test('choosing a dated search result opens its matching role and URL', crossBrowser, async ({ page }) => {
+  const input = page.locator('#globalSearch');
+  for (const interaction of ['click', 'keyboard']) {
+    await page.goto('/#scene=1853-blackships&view=people&person=abe');
+    await input.fill('大政奉還');
+    const result = page.getByRole('option').filter({ hasText: '徳川慶喜' }).first();
+    await expect(result).toContainText('1867年');
+    if (interaction === 'click') await result.click();
+    else {
+      await input.press('ArrowDown');
+      await input.press('Enter');
+    }
+    await expect(page).toHaveURL(/scene=1867-taisei&view=people&person=yoshinobu/);
+    await expect(page.locator('#personDetail .detail-title')).toHaveText('徳川慶喜');
+    await expect(page.locator('#personDetail .detail-head')).toContainText('第15代将軍・大政奉還を上表');
+  }
+  for (const query of ['徳川慶喜', 'とくがわ よしのぶ']) {
+    await page.goto('/#scene=1853-blackships&view=people&person=abe');
+    await input.fill(query);
+    await page.getByRole('option').filter({ hasText: '徳川慶喜' }).first().click();
+    await expect(page).toHaveURL(/scene=1858-ansei&view=people&person=yoshinobu/);
+    await expect(page.locator('#personDetail .detail-title')).toHaveText('一橋慶喜');
+  }
+});
+
 test('name matches precede mentions and other results explain their matching scene', crossBrowser, async ({ page }) => {
   await page.goto('/');
   await page.locator('#globalSearch').fill('西郷');

@@ -188,6 +188,15 @@ test('initial route prefers valid hash values and tolerates blocked storage', ()
   });
 });
 
+test('shared map routes use their own place and ordinary visits restore the saved place', () => {
+  const storage = { getItem: key => key === 'bm.place' ? 'edo' : null };
+  const nationalMap = '#scene=1853-blackships&view=map&person=abe';
+  for (const [hash, expected] of [[nationalMap, ''], [nationalMap + '&place=uraga', 'uraga'], ['', 'edo']]) {
+    const route = router.readInitialRoute(data, domain, { location: { hash }, storage });
+    assert.equal(route.selectedPlace, expected);
+  }
+});
+
 test('out-of-period choices survive shared URLs, stored visits and history navigation', () => {
   const state = stateApi.createState(data, domain, { scene: sceneAt('1866-satcho'), selectedPerson: 'ryoma' });
   stateApi.setScene(state, data, sceneAt('1868-toba'));

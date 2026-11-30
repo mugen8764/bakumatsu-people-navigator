@@ -62,6 +62,7 @@
       let rank;
       let matchReason;
       let sub;
+      let sceneId;
       if (names.some(name => normalise(name) === normalizedQuery)) rank = 0;
       else if (names.some(matches)) rank = 1;
       else if (laterName) {
@@ -75,6 +76,7 @@
           rank = 2;
           matchReason = '役職一致';
           sub = statusMatchText(role, 'role');
+          sceneId = role[0];
         } else if (matches(person.oneLine)) {
           rank = 3;
           matchReason = '人物本文一致';
@@ -83,6 +85,7 @@
           rank = 3;
           matchReason = '人物本文一致';
           sub = statusMatchText(stance, 'stance');
+          sceneId = stance[0];
         } else return;
       }
       if (!matchReason) {
@@ -94,9 +97,10 @@
         if (office) {
           matchReason = '役職一致';
           sub = statusMatchText(office, 'role');
+          sceneId = office[0];
         }
       }
-      results.push({ type: '人物', title: person.name, sub, id: person.id, rank, matchReason });
+      results.push({ type: '人物', title: person.name, sub, id: person.id, rank, matchReason, ...(sceneId && { sceneId }) });
     });
     function addResult(type, title, fields, reasons, id, date, rank) {
       const text = fields.join(' ');
@@ -178,7 +182,7 @@
       close();
       $('#globalSearch').value = '';
       if (result.type === '人物') {
-        actions.selectPerson(result.id, 'people');
+        actions.selectPerson(result.id, 'people', result.sceneId);
         actions.revealPersonDetail();
       }
       else if (result.type === '勢力') actions.selectFaction(result.id);

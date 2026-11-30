@@ -3,6 +3,32 @@ const { catalog } = require('../support/catalog.cjs');
 const AxeBuilder = require('@axe-core/playwright').default;
 const crossBrowser = { tag: '@cross-browser' };
 
+test('opening the Satsuma-Choshu agreement keeps the person, faction and URL in context', async ({ page }) => {
+  await page.goto('/#scene=1853-blackships&view=people&person=abe&faction=幕府');
+  await page.locator('#globalSearch').fill('薩長');
+  await page.locator('.search-result strong', { hasText: /^薩長盟約$/ }).click();
+  await expect(page.locator('#eventDetailTitle')).toHaveText('薩長盟約');
+  await page.locator('.tab[data-view="people"]').click();
+  await expect(page.locator('#personDetail .detail-title')).toHaveText('小松帯刀');
+  await page.locator('.tab[data-view="factions"]').click();
+  await expect(page.locator('#factionDetail .detail-title')).toHaveText('薩摩藩');
+  await page.reload();
+  await expect(page.locator('#factionDetail .detail-title')).toHaveText('薩摩藩');
+  const params = new URLSearchParams(new URL(page.url()).hash.slice(1));
+  expect([params.get('scene'), params.get('person'), params.get('faction'), params.get('event')])
+    .toEqual(['1866-satcho', 'komatsu', '薩摩藩', 'satcho-agreement']);
+
+  await page.locator('[data-faction-card="長州藩"]').click();
+  await expect(page.locator('#factionDetail .detail-title')).toHaveText('長州藩');
+  await page.locator('.tab[data-view="people"]').click();
+  await page.locator('[data-person-card="kido"]').click();
+  await page.locator('#globalSearch').fill('薩長');
+  await page.locator('.search-result strong', { hasText: /^薩長盟約$/ }).click();
+  await expect(page).toHaveURL(/person=kido/);
+  await page.locator('.tab[data-view="people"]').click();
+  await expect(page.locator('#personDetail .detail-title')).toHaveText('木戸準一郎');
+});
+
 for (const width of [320, 390, 1280]) {
   for (const colorScheme of ['light', 'dark']) {
     test(`Paris dispatch keeps Yoshinobu offsite at ${width}px ${colorScheme}`, crossBrowser, async ({ page }) => {

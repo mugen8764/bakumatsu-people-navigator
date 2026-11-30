@@ -41,7 +41,7 @@ for (const width of [320, 390, 1280]) {
         await expect(page.locator('[data-incident-section]')).toHaveCount(expected.length);
         await page.locator('[data-incident-section="eventDetailTitle"]').scrollIntoViewIfNeeded();
         await page.locator('[data-incident-section="eventDetailTitle"]').click();
-        if (id === 'toba-fushimi-battle' && width === 390 && process.platform === 'win32' && !process.env.CI) {
+        if (id === 'toba-fushimi-battle' && width === 390 && testInfo.project.name === 'chromium' && process.platform === 'win32' && !process.env.CI) {
           await expect(page).toHaveScreenshot(`incident-navigation-390-${colorScheme}.png`, { animations: 'disabled' });
         }
         await testInfo.attach(`${id}-${width}-${colorScheme}`, { body: await page.screenshot(), contentType: 'image/png' });

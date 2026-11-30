@@ -28,6 +28,16 @@
     return sceneById.get(sceneId)?.index;
   }
 
+  function linkedFaction(domain, hash, incident) {
+    if (hash.has('faction')) return hash.get('faction');
+    if (!incident || (hash.has('scene') && hash.get('scene') !== incident.sceneId)) return;
+    const personId = hash.get('person') || incident.participants[0].personId;
+    if (!incident.participants.some(item => item.personId === personId)) return;
+    const scene = sceneIndex(domain.sceneById, incident.sceneId);
+    const faction = domain.statusAt(domain.getPerson(personId), scene)?.faction;
+    if (domain.activeFactionNames(scene).includes(faction)) return faction;
+  }
+
   function readInitialRoute(data, domain, environment) {
     const { location, storage } = environment;
     const hash = hashParams(location);
@@ -45,8 +55,8 @@
       preferredPerson: hash.get('preferred') || storedChoice || selectedPerson,
       selectedIncident: eventId,
       guide: hash.get('guide'),
-      selectedFaction: hash.get('faction') || safeGet(storage, 'bm.faction') || '幕府',
-      selectedPlace: hash.get('place') || safeGet(storage, 'bm.place') || ''
+      selectedFaction: linkedFaction(domain, hash, hasHash && incident) || safeGet(storage, 'bm.faction') || '幕府',
+      selectedPlace: (hasHash ? hash.get('place') : safeGet(storage, 'bm.place')) || ''
     };
   }
 
@@ -57,10 +67,10 @@
     if (hash.has('scene')) route.scene = sceneIndex(domain.sceneById, hash.get('scene'));
     if (hash.has('view')) route.view = hash.get('view');
     if (hash.has('person')) route.selectedPerson = hash.get('person');
-    if (hash.has('faction')) route.selectedFaction = hash.get('faction');
     route.selectedPlace = hash.get('place') || '';
     route.selectedIncident = hash.get('event') || '';
     const incident = domain.getIncident(route.selectedIncident);
+    route.selectedFaction = linkedFaction(domain, hash, incident);
     if (incident) {
       if (!hash.has('scene')) route.scene = sceneIndex(domain.sceneById, incident.sceneId);
       if (!hash.has('person')) route.selectedPerson = incident.participants[0].personId;
