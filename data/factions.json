@@ -313,6 +313,19 @@
         ],
         "reviewStatus": "verified"
       }
+    },
+    {
+      "id": "tennen-rishin-ryu",
+      "name": "天然理心流",
+      "shortName": "剣",
+      "kind": "field",
+      "color": "#526b58",
+      "summary": "江戸の道場・試衛館で近藤勇や土方歳三が修行した剣術の流派。",
+      "aliases": [],
+      "evidence": {
+        "sourceIds": ["shinjuku_shieikan"],
+        "reviewStatus": "verified"
+      }
     }
   ],
   "states": [
@@ -1514,6 +1527,18 @@
         "sourceIds": [
           "keio_nijo_treaty1865"
         ],
+        "reviewStatus": "verified"
+      }
+    },
+    {
+      "id": "faction-state-tennen-rishin-ryu-1862-bunkyu",
+      "factionId": "tennen-rishin-ryu",
+      "startSceneId": "1862-bunkyu",
+      "endSceneId": "1862-bunkyu",
+      "goal": "試衛館で天然理心流の剣術を伝え、学ぶ。",
+      "position": "近藤勇は前年に四代目を継いだ。土方歳三は同じ流派の門人だった。",
+      "evidence": {
+        "sourceIds": ["shinjuku_shieikan"],
         "reviewStatus": "verified"
       }
     }

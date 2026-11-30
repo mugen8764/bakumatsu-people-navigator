@@ -41,13 +41,13 @@ test('the published collection sizes stay at the current release baseline', () =
     sources: Object.keys(data.sources).length
   }, {
     people: 112,
-    factions: 19,
+    factions: 20,
     scenes: 16,
     events: 16,
     relations: 127,
     factionRelations: 18,
     places: 35,
-    sources: 448
+    sources: 449
   });
 });
 

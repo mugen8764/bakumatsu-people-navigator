@@ -21,7 +21,7 @@ test('scene-level counts stay at the current display baseline', () => {
     { scene: '1854-treaty', people: 23, factions: 6, relations: 9 },
     { scene: '1858-ansei', people: 38, factions: 7, relations: 32 },
     { scene: '1860-sakurada', people: 45, factions: 6, relations: 31 },
-    { scene: '1862-bunkyu', people: 49, factions: 7, relations: 25 },
+    { scene: '1862-bunkyu', people: 49, factions: 8, relations: 25 },
     { scene: '1863-joi', people: 56, factions: 7, relations: 35 },
     { scene: '1863-aug18', people: 55, factions: 7, relations: 31 },
     { scene: '1864-kinmon', people: 63, factions: 7, relations: 31 },
@@ -94,6 +94,15 @@ test('agreement display records end while Satsuma-Choshu cooperation remains act
   assert.equal(cooperation.end, sceneAt('1868-toba'));
   assert.ok(domain.activeFactionRelations(expedition).includes(cooperation));
   assert.ok(!domain.sceneChangesAt(expedition).factionRelationsEnded.includes(cooperation));
+});
+
+test('Kondo and Hijikata appear under their sword school before joining the Roshigumi', () => {
+  for (const id of ['kondo', 'hijikata']) {
+    const person = domain.getPerson(id);
+    assert.equal(domain.factionAt(person, sceneAt('1862-bunkyu')), '天然理心流');
+    assert.equal(domain.statusAt(person, sceneAt('1863-joi')).role, '会津藩預かり壬生浪士組隊士');
+    assert.equal(domain.factionAt(person, sceneAt('1864-kinmon')), '新選組');
+  }
 });
 
 test('a person is not displayed outside activeRange', () => {

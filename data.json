@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "幕末人物・勢力ナビ 1853–1869",
-    "version": "1.0.137",
-    "updated": "2026-11-21"
+    "version": "1.0.138",
+    "updated": "2026-11-30"
   },
   "sources": {
     "archives_timeline": {
@@ -2976,6 +2976,13 @@
       "note": "縁組みによる将軍家との関係強化を藩政に有利と考えた斉彬が、於一を養子として篤姫と改名したこと。養女化と幕府への実子としての届出は別に説明されている。",
       "locator": "「第一章 御台所への道のり」第3段落（斉彬の政治的意図、於一の養女化と改名）",
       "contentCheckedAt": "2026-10-29"
+    },
+    "shinjuku_shieikan": {
+      "title": "新宿区「えのき散歩道・新選組ゆかりの地『試衛館』」",
+      "url": "https://www.city.shinjuku.lg.jp/soshiki/261500enoki_00010.html",
+      "note": "浪士隊参加前の近藤勇・土方歳三と試衛館での天然理心流の修行、近藤の1861年の四代目襲名、両者の1863年の上洛。",
+      "locator": "第1回「試衛館」【1】試衛館とは？、【2】近藤勇と試衛館（文久元年・文久3年）",
+      "contentCheckedAt": "2026-11-30"
     }
   },
   "factions": {
@@ -3275,6 +3282,19 @@
         "sourceIds": [
           "keio_sadaaki_kuwana",
           "keio_nijo_treaty1865"
+        ],
+        "reviewStatus": "verified"
+      }
+    },
+    "天然理心流": {
+      "short": "剣",
+      "kind": "field",
+      "color": "#526b58",
+      "summary": "江戸の道場・試衛館で近藤勇や土方歳三が修行した剣術の流派。",
+      "aliases": [],
+      "evidence": {
+        "sourceIds": [
+          "shinjuku_shieikan"
         ],
         "reviewStatus": "verified"
       }
@@ -16831,10 +16851,12 @@
         "1862-bunkyu": {
           "display": "近藤勇",
           "role": "天然理心流四代目宗家・試衛館主",
+          "faction": "天然理心流",
           "stance": "前年に天然理心流四代目を継承し、江戸の試衛館を主宰する。",
           "importance": "浪士組への参加と京都上洛は翌1863年で、この時点ではまだ新選組局長ではない。",
           "evidence": {
             "sourceIds": [
+              "shinjuku_shieikan",
               "hino_shinsengumi_2003",
               "kyoto_shinsengumi_history"
             ],
@@ -17022,11 +17044,13 @@
       "statuses": {
         "1862-bunkyu": {
           "display": "土方歳三",
-          "role": "天然理心流門人",
+          "role": "試衛館の天然理心流門人",
+          "faction": "天然理心流",
           "stance": "天然理心流を修め、上洛前には実家の家伝薬販売を手伝っていた。",
           "importance": "浪士組への参加と京都上洛は翌1863年で、この時点ではまだ新選組副長ではない。",
           "evidence": {
             "sourceIds": [
+              "shinjuku_shieikan",
               "hino_shinsengumi_2003",
               "kyoto_shinsengumi_history"
             ],
@@ -25649,6 +25673,16 @@
             "seiyo_ine_timeline",
             "nagano_zozan_museum_profile",
             "ndl_sakuma_profile"
+          ],
+          "reviewStatus": "verified"
+        }
+      },
+      "天然理心流": {
+        "goal": "試衛館で天然理心流の剣術を伝え、学ぶ。",
+        "position": "近藤勇は前年に四代目を継いだ。土方歳三は同じ流派の門人だった。",
+        "evidence": {
+          "sourceIds": [
+            "shinjuku_shieikan"
           ],
           "reviewStatus": "verified"
         }
