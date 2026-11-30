@@ -130,9 +130,9 @@
     if (options.scroll) $('.card-button.selected')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  function selectPerson(id, nextView = null) {
+  function selectPerson(id, nextView = null, sceneId) {
     searchController.clearStatus();
-    if (!window.BM_STATE.selectPerson(state, data, domain, id)) return;
+    if (!window.BM_STATE.selectPerson(state, data, domain, id, domain.sceneById.get(sceneId)?.index)) return;
     if (nextView) state.view = nextView;
     renderAll({ historyMode: 'push' });
   }

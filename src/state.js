@@ -73,10 +73,10 @@
     if (route.selectedPlace !== undefined) state.selectedPlace = hasEntry(data.places, route.selectedPlace) ? route.selectedPlace : '';
   }
 
-  function selectPerson(state, data, domain, id) {
+  function selectPerson(state, data, domain, id, sceneIndex = state.scene) {
     const person = domain.getPerson(id);
     if (!person) return false;
-    state.scene = domain.nearestSceneForPerson(person, state.scene);
+    state.scene = domain.nearestSceneForPerson(person, sceneIndex);
     choosePerson(state, id);
     const faction = domain.statusAt(person, state.scene)?.faction;
     if (domain.activeFactionNames(state.scene).includes(faction)) state.selectedFaction = faction;
