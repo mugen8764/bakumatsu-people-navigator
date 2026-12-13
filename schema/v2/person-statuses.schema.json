@@ -21,6 +21,7 @@
           "displayName": { "$ref": "definitions.schema.json#/$defs/nonEmptyString" },
           "role": { "$ref": "definitions.schema.json#/$defs/nonEmptyString" },
           "factionId": { "$ref": "definitions.schema.json#/$defs/stableId" },
+          "factionRelation": { "const": "origin" },
           "stance": { "$ref": "definitions.schema.json#/$defs/nonEmptyString" },
           "importance": { "$ref": "definitions.schema.json#/$defs/nonEmptyString" },
           "evidence": { "$ref": "definitions.schema.json#/$defs/evidence" }

@@ -17,6 +17,13 @@ test('reading neighbors form one complete stable chain with open endpoints', () 
   }
   assert.equal(previous, 'hakodate-1869');
   assert.equal(visited.length, Object.keys(data.incidents).length);
+  const sceneIndexes = visited.map(id => domain.sceneById.get(data.incidents[id].sceneId).index);
+  assert.deepEqual(sceneIndexes, sceneIndexes.toSorted((a, b) => a - b));
+  for (const person of data.people) {
+    const history = domain.incidentHistoryFor(person.id).map(item => item.incident.id);
+    assert.deepEqual(history, visited.filter(id =>
+      data.incidents[id].participants.some(item => item.personId === person.id)), person.id);
+  }
   assert.deepEqual(domain.incidentNeighbors('missing'), []);
   for (const [before, after] of [['taisei-hokan','omiya-1867'], ['omiya-1867','royal-restoration'], ['royal-restoration','toba-fushimi-battle'], ['hokuetsu-1868','aizu-siege'], ['aizu-siege','hakodate-1869']]) {
     assert.equal(domain.incidentNeighbors(before)[1].id, after);

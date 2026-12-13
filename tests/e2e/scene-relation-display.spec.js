@@ -6,6 +6,7 @@ test('empty relations distinguish the selected type, another scene, and an unreg
   const type = page.locator('#relationType');
   const count = page.locator('#metricRelations');
   const empty = page.locator('#graphExplanation .relation-empty');
+  const label = page.locator('#relationGraph .edge-empty-label');
   await expect(count).toHaveText('4');
   await type.focus();
   await type.press('End');
@@ -13,15 +14,18 @@ test('empty relations distinguish the selected type, another scene, and an unreg
   await expect(type).toBeFocused();
   await expect(count).toHaveText('0');
   await expect(empty).toContainText('この時点に「親族」の関係は登録されていません');
+  await expect(label).toHaveText('この時点に「親族」の関係は登録されていません');
   await expect(empty).toContainText('この時点の関係4件');
   await expect(page.locator('#relationMobile .relation-empty')).toHaveText(await empty.textContent());
   await type.press('Home');
   await expect(type).toHaveValue('all');
+  await expect(label).toHaveCount(0);
   await expect(count).toHaveText('4');
   await expect(page.locator('#graphExplanation [data-graph-other]')).toHaveCount(4);
 
   await page.goto('/#scene=1862-bunkyu&view=relations&person=kondo');
   await expect(empty).toContainText('この時点の主要関係はありません');
+  await expect(label).toHaveText('この時点の主要関係はありません');
   await type.selectOption('親族');
   await expect(empty).toContainText('「すべて」にすると、関係が登録された時点を確認できます');
   await type.selectOption('組織');
@@ -33,6 +37,7 @@ test('empty relations distinguish the selected type, another scene, and an unreg
   await page.goto('/#scene=1867-taisei&view=relations&person=mutsu-munemitsu');
   await type.selectOption('親族');
   await expect(empty).toContainText('陸奥陽之助の関係はまだ登録されていません');
+  await expect(label).toHaveText('陸奥陽之助の関係はまだ登録されていません');
 });
 
 for (const width of [320, 390, 1280]) {

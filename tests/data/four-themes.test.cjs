@@ -20,6 +20,16 @@ test('succession candidates, their advocates and later purge punishments stay di
   assert.equal(domain.statusAt(domain.getPerson('iesada'), 3), null);
 });
 
+test('the 1858 commercial treaty precedes the Ansei purge in both reading routes', () => {
+  const treaty = domain.getIncident('commercial-treaty-1858');
+  const purge = domain.getIncident('ansei-purge');
+  assert.match(treaty.date, /1858年7月29日/);
+  assert.equal(domain.incidentNeighbors(treaty.id)[1].id, purge.id);
+  assert.equal(domain.incidentNeighbors(purge.id)[0].id, treaty.id);
+  const history = domain.incidentHistoryFor('ii').map(({ incident }) => incident.id);
+  assert.deepEqual(history.filter(id => [treaty.id, purge.id].includes(id)), [treaty.id, purge.id]);
+});
+
 test('Sakuradamon perpetrators do not turn clan leaders or the later marriage into onsite participants', () => {
   const incident = domain.getIncident('sakuradamon-1860');
   assert.deepEqual(incident.participants.filter(p => p.involvement === 'onsite').map(p => p.personId), ['ii', 'seki', 'arimura']);

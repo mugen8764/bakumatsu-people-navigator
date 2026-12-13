@@ -20,7 +20,7 @@
       const left = -width / 2;
       const top = -height / 2;
       const centerLabel = selected ? '<text x="0" y="-23" text-anchor="middle" class="node-center-label">中心人物</text>' : '';
-      return `<g transform="translate(${x} ${y})" class="node graph-person ${selected ? 'selected' : ''}" data-graph-person="${esc(person.id)}" role="button" tabindex="0" aria-label="${esc(status.display)}を選択"><rect class="node-card" x="${left}" y="${top}" width="${width}" height="${height}" rx="18"></rect><rect class="node-stripe" x="${left}" y="${top}" width="10" height="${height}" rx="5" fill="${esc(shared.factionColor(status.faction))}"></rect>${centerLabel}<text x="0" y="-4" text-anchor="middle" class="node-label">${esc(status.display)}</text><text x="0" y="17" text-anchor="middle" class="node-faction">${esc(status.faction)}</text></g>`;
+      return `<g transform="translate(${x} ${y})" class="node graph-person ${selected ? 'selected' : ''}" data-graph-person="${esc(person.id)}" role="button" tabindex="0" aria-label="${esc(status.display)}を選択"><rect class="node-card" x="${left}" y="${top}" width="${width}" height="${height}" rx="18"></rect><rect class="node-stripe" x="${left}" y="${top}" width="10" height="${height}" rx="5" fill="${esc(shared.factionColor(status.faction))}"></rect>${centerLabel}<text x="0" y="-4" text-anchor="middle" class="node-label">${esc(status.display)}</text><text x="0" y="17" text-anchor="middle" class="node-faction">${esc(status.faction)}${status.factionRelation === 'origin' ? '出身' : ''}</text></g>`;
     }
     const centerCard = { halfWidth: 84, halfHeight: 39 };
     const otherCard = { halfWidth: 71, halfHeight: 34 };
@@ -110,11 +110,14 @@
 
     function emptyMessage(person, status) {
       const peers = sharedEventPeers(person);
+      const message = (title, extra) => ({
+        title, html: `<div class="relation-empty"><strong>${title}</strong>${extra}${peers}</div>`
+      });
       if (!data.relations.some(relation => relation.a === person.id || relation.b === person.id)) {
         const incident = peers ? null : Object.values(data.incidents || {})
           .find(item => item.participants.some(member => member.personId === person.id));
         const incidentLink = incident ? `<button type="button" class="button subtle" data-relation-incident="${esc(incident.id)}">「${esc(incident.title)}」の関係者を見る</button>` : '';
-        return `<div class="relation-empty"><strong>${esc(status.display)}の関係はまだ登録されていません</strong>${peers}${incidentLink}</div>`;
+        return message(`${esc(status.display)}の関係はまだ登録されていません`, incidentLink);
       }
       const title = state.relationType === 'all' ? 'この時点の主要関係はありません'
         : `この時点に「${esc(state.relationType)}」の関係は登録されていません`;
@@ -124,7 +127,7 @@
       if (allCount) hints.push(`<span>「すべて」にすると、この時点の関係${allCount}件を表示できます。</span>`);
       if (nearest) hints.push(`<span>${esc(nearest.scene.year)}年「${esc(nearest.scene.title)}」では関係を表示できます。</span><button type="button" class="button subtle" data-relation-scene="${nearest.index}">その時点を見る</button>`);
       if (!hints.length) hints.push('<span>「すべて」にすると、関係が登録された時点を確認できます。</span>');
-      return `<div class="relation-empty"><strong>${title}</strong>${hints.join('')}${peers}</div>`;
+      return message(title, hints.join(''));
     }
 
     function render() {
@@ -174,7 +177,8 @@
         html += personNode(other, otherStatus, x, y);
       });
       html += labels;
-      if (!points.length) html += '<text x="410" y="390" text-anchor="middle" class="edge-empty-label">この時点の主要関係はありません</text>';
+      const message = relations.length ? null : emptyMessage(person, status);
+      if (message) html += `<text x="410" y="390" text-anchor="middle" class="edge-empty-label">${message.title}</text>`;
       svg.innerHTML = html;
       $$('[data-graph-person]', svg).forEach(node => {
         const select = () => actions.selectPerson(node.dataset.graphPerson, 'relations');
@@ -196,7 +200,7 @@
         const changeBadge = relation.start === state.scene && state.scene > 0 ? '<span class="relation-change-badge">この時点から</span>' : '';
         return `<div class="rel"><button type="button" data-graph-other="${esc(other.id)}">${esc(otherStatus.display)}</button> — <span class="relation-kind ${relationClass(relation.type)}">${esc(relation.label)}</span> ${changeBadge} ${shared.reviewBadge(relation.evidence)}<br><span class="muted">${esc(relation.text)}</span></div>`;
       }).join('');
-      const empty = relations.length ? '' : emptyMessage(person, status);
+      const empty = message?.html;
       $('#graphExplanation').innerHTML = relationItems || empty;
       $('#relationMobile').innerHTML = `<div class="relation-mobile-center"><span class="scene-person-avatar" style="background:${esc(shared.factionColor(status.faction))}">${esc(shared.factionShort(status.faction))}</span><span><small>中心人物</small><strong>${esc(status.display)}</strong><em>${esc(status.role)}</em></span></div>${relations.length ? relations.map(relation => {
         const other = domain.getPerson(relation.a === person.id ? relation.b : relation.a);

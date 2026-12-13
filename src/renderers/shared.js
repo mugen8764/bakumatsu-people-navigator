@@ -52,6 +52,12 @@
       fallback.focus();
     }
 
+    function factionLinkLabel(name) {
+      const index = context.domain.nearestSceneForFaction(name, state.scene);
+      const target = data.scenes[index];
+      return index === state.scene ? name : `${name}（${target.year}年「${target.title}」へ）`;
+    }
+
     function factionColor(name) {
       return data.factions[name]?.color || '#777';
     }
@@ -123,7 +129,7 @@
       return `<section class="background-terms section"><h3>背景を知る</h3><div class="term-list">${terms.map(term => `<details class="background-term"><summary>${escapeHtml(term.title)}<span class="term-reading">${escapeHtml(term.kana)}</span></summary><p>${escapeHtml(term.meaning)} ${reviewBadge(term.evidence)}</p><p class="term-context">${escapeHtml(term.context)}</p><div class="source-list">${sourceLinks(term.evidence.sourceIds)}</div></details>`).join('')}</div></section>`;
     }
 
-    return { avatar, backgroundTerms, bindPortraits, portraitCredit, dateLabel, escapeHtml, factionColor, factionShort, preserveFocus, reviewBadge, reviewExplanation, reviewReasonLabel, scene, sourceCard, sourceLinks };
+    return { avatar, backgroundTerms, bindPortraits, portraitCredit, dateLabel, escapeHtml, factionColor, factionLinkLabel, factionShort, preserveFocus, reviewBadge, reviewExplanation, reviewReasonLabel, scene, sourceCard, sourceLinks };
   }
 
   return { createShared, escapeHtml };

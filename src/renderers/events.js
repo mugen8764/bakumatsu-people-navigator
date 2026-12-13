@@ -71,7 +71,7 @@
         const item = data.events[scene.event];
         return `<div class="chain-row"><div class="chain-date">${shared.dateLabel(scene)}</div><div class="chain-line"></div><div class="chain-card ${index === state.scene ? 'active' : ''}"><button type="button" data-timeline-scene="${index}"><h3>${esc(item.title)}</h3><p>${esc(item.results[item.results.length - 1])}</p></button></div></div>`;
       }).join('');
-      $$('[data-timeline-scene]').forEach(button => button.addEventListener('click', () => actions.setScene(button.dataset.timelineScene)));
+      $$('[data-timeline-scene]').forEach(button => button.addEventListener('click', () => actions.openEvent(data.scenes[button.dataset.timelineScene].event)));
       const participantButtons = event.people.map(id => {
         const person = domain.getPerson(id);
         if (!person) return '';
@@ -80,9 +80,7 @@
         return `<button type="button" class="tag" data-event-person="${esc(id)}">${esc(status ? status.display : person.name)}</button>`;
       }).join('');
       const factionButtons = event.factions.map(name => {
-        const index = domain.nearestSceneForFaction(name, state.scene);
-        const target = data.scenes[index];
-        const label = index === state.scene ? name : `${name}（${target.year}年「${target.title}」へ）`;
+        const label = shared.factionLinkLabel(name);
         return `<button type="button" class="tag" data-event-faction="${esc(name)}">${esc(label)}</button>`;
       }).join('');
       $('#eventDetail').innerHTML = `<div class="badges"><span class="badge">${esc(event.category)}</span><span class="badge">${esc(event.date)}</span></div><div class="section"><div class="detail-title">${esc(event.title)}</div><p>${esc(event.description)}</p></div>
@@ -117,7 +115,7 @@
         actions.revealPersonDetail();
       }));
       $$('[data-event-faction]').forEach(button => button.addEventListener('click', () => actions.selectFaction(button.dataset.eventFaction)));
-      $('#eventToMap').addEventListener('click', () => actions.setView('map'));
+      $('#eventToMap').addEventListener('click', actions.openMap);
     }
 
     return { render };

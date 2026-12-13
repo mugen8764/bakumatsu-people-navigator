@@ -119,10 +119,11 @@
       const svg = $('#historyMap');
       const point = state.map.placePoints.get(state.map.zoomedPlace);
       const reset = $('#resetMapView');
+      reset.hidden = !point;
       if (!point) {
         svg.setAttribute('viewBox', `0 0 ${mapData.projection.width} ${mapData.projection.height}`);
         svg.setAttribute('aria-label', '人物と事件の関連地を示す日本地図');
-        reset.hidden = true;
+        for (const item of state.map.interactionLayer.children) item.style.visibility = '';
         return;
       }
       const label = state.map.labelLayout.get(state.map.zoomedPlace);
@@ -133,7 +134,13 @@
       const box = mapViewBoxForPoint(focusPoint, mapData.projection);
       svg.setAttribute('viewBox', `${box.x} ${box.y} ${box.width} ${box.height}`);
       svg.setAttribute('aria-label', `${data.places[state.map.zoomedPlace].name}周辺を拡大した人物と事件の関連地`);
-      reset.hidden = false;
+      // Clipping the SVG alone leaves off-screen buttons in the tab order.
+      for (const item of state.map.interactionLayer.children) {
+        const bounds = item.getBBox();
+        const x = bounds.x + bounds.width / 2;
+        const y = bounds.y + bounds.height / 2;
+        item.style.visibility = x < box.x || x > box.x + box.width || y < box.y || y > box.y + box.height ? 'hidden' : '';
+      }
     }
 
     function focusPlace(id, options = {}) {
@@ -193,7 +200,10 @@
         focusPlace(button.dataset.mapPlaceName, { focusLink: false });
         button.focus({ preventScroll: true });
       }));
-      $$('[data-map-person]', $('#placeList')).forEach(button => button.addEventListener('click', () => actions.selectPerson(button.dataset.mapPerson, 'people')));
+      $$('[data-map-person]', $('#placeList')).forEach(button => button.addEventListener('click', () => {
+        actions.selectPerson(button.dataset.mapPerson, 'people');
+        actions.revealPersonDetail(true);
+      }));
       $$('[data-map-event]', $('#placeList')).forEach(button => button.addEventListener('click', () => actions.openEvent(button.dataset.mapEvent)));
       return { event, ids, person };
     }
@@ -256,20 +266,18 @@
       let labelHtml = '';
       let markerInteractionHtml = '';
       let labelInteractionHtml = '';
-      const projection = mapData.projection;
-      const visiblePlaces = ids.map((id, index) => {
-        const place = data.places[id];
-        if (!place) return null;
-        const [longitude, latitude] = place.coord;
-        if (longitude < projection.lonMin || longitude > projection.lonMax || latitude < projection.latMin || latitude > projection.latMax) return null;
-        const [x, y] = projectMapCoord(place.coord, projection);
-        return { id, index, name: place.name, place, x, y };
-      }).filter(Boolean);
+      const centers = [];
       const labels = state.map.labelLayout;
       const status = person ? domain.statusAt(person, state.scene) : null;
-      visiblePlaces.forEach(({ id, index, place, x, y }) => {
+      ids.forEach((id, index) => {
+        const point = state.map.placePoints.get(id);
+        if (!point) return;
+        const { x, y } = point;
+        const place = data.places[id];
         const isPerson = personIds.has(id);
         const isEvent = eventIds.has(id);
+        centers.push(point);
+        if (isPerson && isEvent) centers.push({ id, x: x - 5, y }, { id, x: x + 6, y });
         if (isPerson) {
           personHtml += `<circle cx="${x - (isEvent ? 5 : 0)}" cy="${y}" r="7" fill="${esc(shared.factionColor(status?.faction || person.defaultFaction))}" class="map-person ${index === 0 ? 'map-active' : ''}"></circle>`;
         }
@@ -299,13 +307,20 @@
         label.addEventListener('focus', () => visibleLabel?.classList.add('hover'));
         label.addEventListener('blur', () => visibleLabel?.classList.remove('hover'));
       });
+      // Hit circles overlap. Use the closest drawn symbol, independent of paint order.
+      function selectMarker(event) {
+        if (!event.detail) return focusPlace(event.currentTarget.dataset.mapPlace);
+        const click = new DOMPoint(event.clientX, event.clientY).matrixTransform(state.map.interactionLayer.getScreenCTM().inverse());
+        const distance = point => Math.hypot(point.x - click.x, point.y - click.y);
+        const closest = centers.reduce((a, b) => distance(a) <= distance(b) ? a : b);
+        focusPlace(closest.id);
+      }
       $$('[data-map-place]', state.map.interactionLayer).forEach(marker => {
-        const focus = () => focusPlace(marker.dataset.mapPlace);
-        marker.addEventListener('click', focus);
+        marker.addEventListener('click', selectMarker);
         marker.addEventListener('keydown', event => {
           if (event.key !== 'Enter' && event.key !== ' ') return;
           event.preventDefault();
-          focus();
+          focusPlace(marker.dataset.mapPlace);
         });
       });
       if (state.selectedPlace && $(`[data-map-place-card="${state.selectedPlace}"]`)) {

@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "幕末人物・勢力ナビ 1853–1869",
-    "version": "1.0.139",
-    "updated": "2026-11-30"
+    "version": "1.0.140",
+    "updated": "2026-12-13"
   },
   "sources": {
     "archives_timeline": {
@@ -16,8 +16,8 @@
       "title": "国立国会図書館「史料にみる日本の近代・年表」",
       "url": "https://www.ndl.go.jp/modern/utility/chronology.html",
       "note": "黒船来航、大政奉還、王政復古などの主要年表。",
-      "locator": "「主要年表」嘉永～慶応の項",
-      "contentCheckedAt": "2026-08-26"
+      "locator": "「主要年表」嘉永～慶応の項。安政5年（1858）6月19日の日米修好通商条約調印、9月7日の安政の大獄開始（ともに旧暦）",
+      "contentCheckedAt": "2026-12-13"
     },
     "ndl_handwriting": {
       "title": "国立国会図書館「あの人の直筆・人物一覧」",
@@ -882,9 +882,18 @@
       "contentCheckedAt": "2026-09-25"
     },
     "kochi_ryoma_1862": {
-      "title": "高知市「龍馬、勝海舟の門人になる」",
+      "title": "高知市「龍馬の1度目の脱藩が赦された証」",
       "url": "https://www.city.kochi.kochi.jp/soshiki/80/man2606.html",
-      "note": "坂本龍馬の1862年の脱藩と、同年12月に勝海舟を訪ねて門人になったとされる経緯。"
+      "note": "龍馬は1862年に脱藩し、同年12月に勝海舟を訪ねて門人になったとされる。最初の脱藩を許された後、1863年に帰藩命令に応じず再び脱藩した。再脱藩の月日は特定しない。",
+      "locator": "歴史万華鏡コラム 2026年06月号「龍馬の1度目の脱藩が赦された証」第1段落の2度の脱藩、第2・3段落の山内容堂の書と門下入りの逸話",
+      "contentCheckedAt": "2026-12-13"
+    },
+    "ryoma_museum_pardons": {
+      "title": "高知県立坂本龍馬記念館「所蔵品」海援隊約規・姉乙女宛書簡",
+      "url": "https://ryoma-kinenkan.jp/document/",
+      "note": "館の解説で1867年4月に坂本龍馬と中岡慎太郎の脱藩罪が許されたこと、龍馬が土佐藩に戻り海援隊長となったことを確認。",
+      "locator": "「海援隊約規（真物）」第1段落と「坂本龍馬書簡（真物）慶応3（1867）年4月7日　姉 乙女宛」の解説",
+      "contentCheckedAt": "2026-12-13"
     },
     "hino_shinsengumi_2003": {
       "title": "日野市「広報ひの・新選組誕生前夜」",
@@ -1058,7 +1067,7 @@
       "url": "https://www.nakaokashintarokan.jp/about.html",
       "note": "中岡慎太郎の脱藩と長州藩下での活動、1866年の薩長連合仲介、1867年の薩土盟約・陸援隊結成と京都近江屋での襲撃による死去。 今回、龍馬と組んだ両藩代表者への説得を確認。館の現代の人物解説を会談当日の出席記録として扱わず、思想の比較や発言原文は採用しない。",
       "locator": "「中岡慎太郎とは」生没日／「慎太郎の生涯」内「土佐勤王党に加盟〜脱藩」「薩長連合を結ぶ」「陸援隊結成、無念の死」",
-      "contentCheckedAt": "2026-10-01"
+      "contentCheckedAt": "2026-12-13"
     },
     "ndl_portrait_katamori_detail": {
       "title": "国立国会図書館「近代日本人の肖像・松平容保」",
@@ -5281,6 +5290,7 @@
       "sceneId": "1858-ansei",
       "title": "日米修好通商条約の調印",
       "date": "1858年7月29日（安政5年6月19日・旧暦）",
+      "readingDate": "1858年6月19日（旧暦）",
       "scope": "米国の交渉・幕府の決定・朝廷の勅許",
       "summary": "ハリスとの通商条約を、幕府は天皇の勅許を得ないまま結んだ。日本側の署名者は井上清直・岩瀬忠震。",
       "stakes": "外国との貿易をどう始めるか。同時に、条約を誰が認めるのかが国内の争点になった。",
@@ -5440,7 +5450,8 @@
         "sourceIds": [
           "mofa_treaty_1858",
           "bunka_commercial_signers",
-          "ndl_joi_background"
+          "ndl_joi_background",
+          "ndl_modern_timeline"
         ],
         "reviewStatus": "verified"
       }
@@ -8340,6 +8351,7 @@
       "sceneId": "1858-ansei",
       "title": "安政の大獄と反対派への処分",
       "date": "1858〜1859年（安政5〜6年）の処分",
+      "readingDate": "1858年9月7日（旧暦）",
       "scope": "処分を進めた幕府と、処分された人物",
       "summary": "条約調印や将軍継嗣をめぐる対立、朝廷から水戸藩に下された密勅を背景に、幕府は大名・藩士・公家らを処分した。",
       "stakes": "反対意見や朝廷への働きかけに、幕府がどこまで処罰を加えるか。処分の内容と時期は人物ごとに異なる。",
@@ -8476,7 +8488,8 @@
         "sourceIds": [
           "fukui_sanai_shungaku",
           "ibaraki_nariaki_ansei",
-          "ndl_handwriting_bakumatsu_people"
+          "ndl_handwriting_bakumatsu_people",
+          "ndl_modern_timeline"
         ],
         "reviewStatus": "verified"
       }
@@ -16280,6 +16293,7 @@
         "1862-bunkyu": {
           "display": "坂本龍馬",
           "role": "土佐脱藩浪士",
+          "factionRelation": "origin",
           "stance": "土佐藩を脱藩し、12月に勝海舟を訪ねて門人になったとされる。",
           "importance": "脱藩と勝海舟門下入りはいずれも1862年の出来事で、思想の転換までは断定しない。",
           "evidence": {
@@ -16293,13 +16307,15 @@
         "1863-joi": {
           "display": "坂本龍馬",
           "role": "勝海舟門下・海軍修行中",
+          "factionRelation": "origin",
           "stance": "勝海舟の神戸海軍操練所建設資金への援助を求める使者として福井藩を訪ねた。",
-          "importance": "操練所は1863年に建設が始まり、翌1864年に竣工・開設したため、この時点は建設準備段階である。",
+          "importance": "操練所は1863年に着工し、翌1864年に開設された。龍馬は1863年中に土佐藩の帰藩命令に応じず再び脱藩した。",
           "evidence": {
             "sourceIds": [
               "kyoto_museum_ryoma_1863",
               "fukui_ryoma_1863",
-              "kobe_naval_1863"
+              "kobe_naval_1863",
+              "kochi_ryoma_1862"
             ],
             "reviewStatus": "verified"
           }
@@ -16307,12 +16323,15 @@
         "1864-kinmon": {
           "display": "坂本龍馬",
           "role": "勝海舟門下・神戸海軍操練所生",
+          "factionRelation": "origin",
           "stance": "勝海舟のもとで、1864年に開かれた神戸海軍操練所に学ぶ。",
           "importance": "操練所では幕臣だけでなく、龍馬ら諸藩の学生・志士も教育を受けた。",
           "evidence": {
             "sourceIds": [
               "ndl_portrait_katsu_detail",
-              "kobe_naval_1863"
+              "kobe_naval_1863",
+              "kochi_ryoma_1862",
+              "ryoma_museum_pardons"
             ],
             "reviewStatus": "verified"
           }
@@ -16320,12 +16339,15 @@
         "1865-choshu": {
           "display": "坂本龍馬",
           "role": "亀山社中を結成",
+          "factionRelation": "origin",
           "stance": "薩摩藩などの援助を受け、長崎で海運を中心とする亀山社中を結成する。",
           "importance": "長州向けの鉄砲・汽船購入と輸送は1866年の活動であり、1865年の結成と分ける。",
           "evidence": {
             "sourceIds": [
               "nagasaki_kameyama_1865",
-              "nagasaki_kameyama_company"
+              "nagasaki_kameyama_company",
+              "kochi_ryoma_1862",
+              "ryoma_museum_pardons"
             ],
             "reviewStatus": "verified"
           }
@@ -16333,13 +16355,16 @@
         "1866-satcho": {
           "display": "坂本龍馬",
           "role": "亀山社中代表・薩長盟約仲介者",
+          "factionRelation": "origin",
           "stance": "中岡慎太郎と小松・西郷・木戸の会談を仲介し、木戸の求めに応じて盟約内容を裏書で確認する。",
           "importance": "会談当事者ではなく、仲介と合意内容の確認を担った。",
           "evidence": {
             "sourceIds": [
               "ndl_history_satcho",
               "nagasaki_kameyama_1865",
-              "ndl_kameyama_trade"
+              "ndl_kameyama_trade",
+              "kochi_ryoma_1862",
+              "ryoma_museum_pardons"
             ],
             "reviewStatus": "verified"
           }
@@ -16347,13 +16372,16 @@
         "1866-expedition": {
           "display": "坂本龍馬",
           "role": "亀山社中代表・小倉口参戦者",
+          "factionRelation": "origin",
           "stance": "薩摩藩名義で長州が購入した乙丑丸を引き渡すため下関へ入り、高杉晋作と小倉口で幕府軍と戦う。",
           "importance": "亀山社中による鉄砲・汽船購入と輸送が、長州側の軍事行動につながる。",
           "evidence": {
             "sourceIds": [
               "yamaguchi_takasugi_1863",
               "nagasaki_kameyama_company",
-              "ndl_kameyama_trade"
+              "ndl_kameyama_trade",
+              "kochi_ryoma_1862",
+              "ryoma_museum_pardons"
             ],
             "reviewStatus": "verified"
           }
@@ -16362,12 +16390,13 @@
           "display": "坂本龍馬",
           "role": "海援隊を結成・政体案の起草者",
           "stance": "6月、後藤象二郎と海路上京する船中で政体案をまとめ、11月に中岡慎太郎と京都で暗殺される。",
-          "importance": "大政奉還を含む政体案と、その後の新政府綱領八策を起草した。",
+          "importance": "4月に脱藩を許され、土佐藩に戻った。大政奉還を含む政体案と、その後の新政府綱領八策を起草した。",
           "evidence": {
             "sourceIds": [
               "ndl_ryoma_political_plan",
               "ndl_portrait_ryoma_detail",
-              "nakaoka_museum_profile"
+              "nakaoka_museum_profile",
+              "ryoma_museum_pardons"
             ],
             "reviewStatus": "verified"
           }
@@ -16567,11 +16596,13 @@
         "1864-kinmon": {
           "display": "中岡慎太郎",
           "role": "土佐脱藩志士・長州藩下で活動",
+          "factionRelation": "origin",
           "stance": "26歳で土佐藩を脱藩し、長州藩のもとで活動する。",
           "importance": "薩長両藩の代表者を説得して薩長連合へ進むのは、この後の活動である。",
           "evidence": {
             "sourceIds": [
-              "nakaoka_museum_profile"
+              "nakaoka_museum_profile",
+              "ryoma_museum_pardons"
             ],
             "reviewStatus": "verified"
           }
@@ -16579,11 +16610,13 @@
         "1865-choshu": {
           "display": "中岡慎太郎",
           "role": "土佐脱藩志士・薩長連合の仲介者",
+          "factionRelation": "origin",
           "stance": "長州藩のもとで活動し、龍馬とともに薩摩・長州両藩の代表者を説得する。",
           "importance": "両藩の連合が成立するのは翌1866年である。",
           "evidence": {
             "sourceIds": [
-              "nakaoka_museum_profile"
+              "nakaoka_museum_profile",
+              "ryoma_museum_pardons"
             ],
             "reviewStatus": "verified"
           }
@@ -16591,13 +16624,15 @@
         "1866-satcho": {
           "display": "中岡慎太郎",
           "role": "土佐脱藩志士・薩長盟約仲介者",
+          "factionRelation": "origin",
           "stance": "坂本龍馬とともに薩摩・長州両藩の代表者を説得し、盟約成立を仲介する。",
           "importance": "龍馬との思想差を単純化せず、確認できる仲介行動を表示する。",
           "evidence": {
             "sourceIds": [
               "nakaoka_museum_profile",
               "ndl_history_satcho",
-              "kagoshima_satcho_alliance"
+              "kagoshima_satcho_alliance",
+              "ryoma_museum_pardons"
             ],
             "reviewStatus": "verified"
           }
@@ -16605,11 +16640,13 @@
         "1866-expedition": {
           "display": "中岡慎太郎",
           "role": "土佐脱藩志士・薩長盟約仲介者",
+          "factionRelation": "origin",
           "stance": "坂本龍馬と薩摩・長州両藩の代表者を説得し、同年の薩長連合成立を仲介する。",
           "importance": "軍事組織である陸援隊の結成は1867年であり、第二次長州征討時点へ先取りしない。",
           "evidence": {
             "sourceIds": [
-              "nakaoka_museum_profile"
+              "nakaoka_museum_profile",
+              "ryoma_museum_pardons"
             ],
             "reviewStatus": "verified"
           }
@@ -16618,11 +16655,12 @@
           "display": "中岡慎太郎",
           "role": "陸援隊長",
           "stance": "1867年に陸援隊を結成し、京都近江屋で坂本龍馬との会談中に襲撃され死去する。",
-          "importance": "同年には大政奉還を目指す薩土盟約の締結にも関わった。",
+          "importance": "4月に龍馬とともに脱藩を許された。同年には大政奉還を目指す薩土盟約の締結にも関わった。",
           "evidence": {
             "sourceIds": [
               "nakaoka_museum_profile",
-              "ndl_portrait_ryoma_detail"
+              "ndl_portrait_ryoma_detail",
+              "ryoma_museum_pardons"
             ],
             "reviewStatus": "verified"
           }

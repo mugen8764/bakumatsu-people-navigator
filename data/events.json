@@ -1459,6 +1459,7 @@
       "sceneId": "1858-ansei",
       "title": "日米修好通商条約の調印",
       "date": "1858年7月29日（安政5年6月19日・旧暦）",
+      "readingDate": "1858年6月19日（旧暦）",
       "scope": "米国の交渉・幕府の決定・朝廷の勅許",
       "summary": "ハリスとの通商条約を、幕府は天皇の勅許を得ないまま結んだ。日本側の署名者は井上清直・岩瀬忠震。",
       "stakes": "外国との貿易をどう始めるか。同時に、条約を誰が認めるのかが国内の争点になった。",
@@ -1618,7 +1619,8 @@
         "sourceIds": [
           "mofa_treaty_1858",
           "bunka_commercial_signers",
-          "ndl_joi_background"
+          "ndl_joi_background",
+          "ndl_modern_timeline"
         ],
         "reviewStatus": "verified"
       }
@@ -4518,6 +4520,7 @@
       "sceneId": "1858-ansei",
       "title": "安政の大獄と反対派への処分",
       "date": "1858〜1859年（安政5〜6年）の処分",
+      "readingDate": "1858年9月7日（旧暦）",
       "scope": "処分を進めた幕府と、処分された人物",
       "summary": "条約調印や将軍継嗣をめぐる対立、朝廷から水戸藩に下された密勅を背景に、幕府は大名・藩士・公家らを処分した。",
       "stakes": "反対意見や朝廷への働きかけに、幕府がどこまで処罰を加えるか。処分の内容と時期は人物ごとに異なる。",
@@ -4654,7 +4657,8 @@
         "sourceIds": [
           "fukui_sanai_shungaku",
           "ibaraki_nariaki_ansei",
-          "ndl_handwriting_bakumatsu_people"
+          "ndl_handwriting_bakumatsu_people",
+          "ndl_modern_timeline"
         ],
         "reviewStatus": "verified"
       }

@@ -24,8 +24,12 @@
       return [Number(first.match(/^(\d{4})年?/)?.[1] || sceneById.get(incident.sceneId).year),
         Number(first.match(/(\d+)(?:[〜～-]\d+)?月/)?.[1] || 0), Number(first.match(/(\d+)(?:[〜～-]\d+)?日/)?.[1] || 0)];
     };
-    const orderedIncidents = incidents.map((incident, index) => ({ incident, index, date: dateParts(incident) }))
-      .sort((a, b) => sceneById.get(a.incident.sceneId).order - sceneById.get(b.incident.sceneId).order
+    // Generated scenes are already in chronological order and omit the source order field.
+    const orderedIncidents = incidents.map((incident, index) => {
+      const scene = sceneById.get(incident.sceneId);
+      return { incident, index, date: dateParts(incident), order: scene.order ?? scene.index };
+    })
+      .sort((a, b) => a.order - b.order
         || a.date[0] - b.date[0] || a.date[1] - b.date[1] || a.date[2] - b.date[2] || a.index - b.index)
       .map(item => item.incident);
 

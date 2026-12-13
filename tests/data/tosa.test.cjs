@@ -6,6 +6,22 @@ const domain = createDomain(data);
 // Scenes are named by ID so inserting a scene does not shift the assertions.
 const sceneAt = id => domain.sceneById.get(id).index;
 
+test('Tosa stays searchable as Ryoma’s and Nakaoka’s origin until the 1867 pardons', () => {
+  for (const [id, start] of [['ryoma', '1862-bunkyu'], ['nakaoka', '1864-kinmon']]) {
+    const person = domain.getPerson(id);
+    for (let scene = sceneAt(start); scene < sceneAt('1867-taisei'); scene++) {
+      const status = domain.statusAt(person, scene);
+      assert.equal(status.factionRelation, 'origin');
+      assert.equal(domain.factionAt(person, scene), '土佐藩');
+    }
+    const restored = domain.statusAt(person, sceneAt('1867-taisei'));
+    assert.equal(restored.factionRelation, undefined);
+    assert.ok(restored.evidence.sourceIds.includes('ryoma_museum_pardons'));
+  }
+  const before = domain.statusAt(domain.getPerson('ryoma'), sceneAt('1860-sakurada'));
+  assert.equal(before.factionRelation, undefined);
+});
+
 test('Tosa politics separates the victim, political leader and absent former lord', () => {
   const incident = domain.getIncident('tosa-politics-1862');
   assert.deepEqual(incident.participants.map(p => [p.personId, p.involvement]), [

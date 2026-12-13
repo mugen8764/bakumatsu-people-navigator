@@ -34,10 +34,13 @@
       <div class="snapshot"><strong>${shared.dateLabel(shared.scene())}の位置 ${shared.reviewBadge(factionState.evidence)}</strong>${esc(factionState.position)}</div>
       <div class="section"><h3>${metadata.kind === 'field' ? 'この時点の活動' : 'この時点の目的'}</h3><p>${esc(factionState.goal)}</p></div>
       <div class="section"><h3>${metadata.kind === 'field' ? '活動分野について' : '勢力の基本像'}</h3><p>${esc(metadata.summary)}</p></div>
-      <div class="section"><h3>表示中の人物</h3><div class="tags">${members.map(person => `<button type="button" class="tag" data-faction-member="${esc(person.id)}">${esc(domain.statusAt(person, state.scene).display)}</button>`).join('') || '<span class="muted">人物データなし</span>'}</div></div>
+      <div class="section"><h3>表示中の人物</h3><div class="tags">${members.map(person => {
+        const status = domain.statusAt(person, state.scene);
+        return `<button type="button" class="tag" data-faction-member="${esc(person.id)}">${esc(status.display)}${status.factionRelation === 'origin' ? '（出身）' : ''}</button>`;
+      }).join('') || '<span class="muted">人物データなし</span>'}</div></div>
       <div class="section"><h3>${metadata.kind === 'field' ? '登録された関係' : '他勢力との関係'}</h3><div class="relations">${relations.length ? relations.map(relation => {
         const other = relation.a === name ? relation.b : relation.a;
-        return `<div class="rel"><button type="button" data-other-faction="${esc(other)}">${esc(other)}</button> — ${esc(relation.label)} ${shared.reviewBadge(relation.evidence)}<br><span class="muted">${esc(relation.text)}</span></div>`;
+        return `<div class="rel"><button type="button" data-other-faction="${esc(other)}">${esc(shared.factionLinkLabel(other))}</button> — ${esc(relation.label)} ${shared.reviewBadge(relation.evidence)}<br><span class="muted">${esc(relation.text)}</span></div>`;
       }).join('') : '<span class="muted">登録済みの主要関係はありません。</span>'}</div></div>`;
       $$('[data-faction-member]', box).forEach(button => button.addEventListener('click', () => actions.selectPerson(button.dataset.factionMember, 'people')));
       $$('[data-other-faction]', box).forEach(button => button.addEventListener('click', () => actions.selectFaction(button.dataset.otherFaction)));

@@ -214,6 +214,7 @@
         "display": { "$ref": "#/$defs/nonEmptyString" },
         "role": { "$ref": "#/$defs/nonEmptyString" },
         "faction": { "$ref": "#/$defs/nonEmptyString" },
+        "factionRelation": { "const": "origin" },
         "stance": { "$ref": "#/$defs/nonEmptyString" },
         "importance": { "$ref": "#/$defs/nonEmptyString" },
         "evidence": { "$ref": "#/$defs/evidence" }

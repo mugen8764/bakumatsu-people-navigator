@@ -1,6 +1,27 @@
 const { expect, test } = require('../support/test.cjs');
 const AxeBuilder = require('@axe-core/playwright').default;
 
+test.describe('search focus at narrow widths', () => {
+  test.use({ viewport: { width: 320, height: 780 }, hasTouch: true });
+  test('Tab closes suggestions while a tap still opens a result', { tag: '@cross-browser' }, async ({ page }) => {
+    await page.goto('/#scene=1853-blackships&view=people&person=abe');
+    const input = page.locator('#globalSearch');
+    await input.fill('幕府');
+    await input.press('ArrowDown');
+    await expect(input).toHaveAttribute('aria-activedescendant', 'search-result-0');
+    await input.press('Tab');
+    // Some browsers put the scrollable listbox in the tab order.
+    if (await page.locator('#searchResults').evaluate(box => box === document.activeElement)) await page.keyboard.press('Tab');
+    await expect(page.locator('#primaryTabs:focus-within')).toBeVisible();
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await expect(input).not.toHaveAttribute('aria-activedescendant');
+    await expect(page.locator('#searchResults')).toBeHidden();
+    await input.fill('桂小五郎');
+    await page.locator('#search-result-0').tap();
+    await expect(page).toHaveURL(/person=kido/);
+  });
+});
+
 for (const width of [320, 390, 1280]) {
   for (const colorScheme of ['light', 'dark']) {
     test(`search match explanations at ${width}px in ${colorScheme}`, { tag: '@cross-browser' }, async ({ page }, testInfo) => {
