@@ -216,6 +216,8 @@ git diff --check
 
 CIはPRの作成・再オープン・コミット更新時と、`main` へのpush時に起動します。PRを更新すると、そのPRで待機中または実行中の旧CIを中止し、最新の変更を検査します。`main` ではpushごとに独立して検査します。
 
+Deploy起動時と配信直前に、検査したSHAと `main` の先頭が一致することを確認します。待機中に先頭が変わった場合は配信を見送ります。照合に失敗した場合も配信しません。自動のProduction smokeは起動時点で最新の配信だけを対象とします。
+
 CIではactionlint、unit/data、公開用distの単一ビルドの順に実行し、ビルドジョブだけが `public-site` をアップロードします。その後Chromium・Firefox・WebKitのmatrixジョブを並列実行します。`fail-fast: false` で他ブラウザーの結果も残し、失敗時のHTML report・スクリーンショット・trace等は `playwright-diagnostics-<browser>` に分離します。最終 `test` ジョブは全ジョブのsuccessを要求し、失敗・キャンセル・タイムアウト・skipを成功にしません。artifactが保存済みでも、CI run全体が成功したmainへのpushだけがDeployの条件を満たします。DeployはそのCI run IDからartifactを取得し、同じ `head_sha` をcheckout・配信SHAに使用します。配信後は [Production smoke](../.github/workflows/production-smoke.yml)、全出典の到達性は [週次リンク検査](../.github/workflows/source-links.yml) で確認します。
 
 本番照合は [check-production.cjs](../scripts/check-production.cjs) が管理します。
@@ -234,7 +236,7 @@ npm run check:production -- --wait
 - CIが失敗したら、該当コミットのログと診断artifactを確認し、失敗箇所に絞って修正・再検査する。
 - 配信が失敗したら、対象コミットと検査済みartifact、認証情報の設定を確認する。
 - Production smokeが失敗したら、旧版の配信・反映待ち・ファイル差・ヘッダー差をログで切り分ける。
-- 過去のデプロイを再実行すると旧コミットを配信する可能性がある。再実行対象のSHAを確認する。
+- 再実行前に対象SHAを確認する。旧版に戻す場合は、必要な変更を取り消した新しいコミットを `main` に反映し、通常の検査と公開を行う。
 
 ### Cloudflare認証情報の交換
 

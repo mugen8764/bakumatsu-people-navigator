@@ -19,7 +19,8 @@ jobs:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch == 'main'
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_sha == github.sha
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment:
@@ -49,7 +50,23 @@ jobs:
         with:
           node-version: 24
 
+      # main can advance while this run waits for the deployment slot or downloads dist.
+      - name: Check current main immediately before publishing
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          test -n "$current"
+          if [[ "$current" == "$TESTED_SHA" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping superseded revision $TESTED_SHA (main is $current)"
+          fi
+
       - name: Deploy tested artifact
+        if: steps.revision.outputs.publish == 'true'
         run: >-
           npx --yes wrangler@4.126.0 pages deploy dist
           --project-name=bakumatsu-people-navigator
