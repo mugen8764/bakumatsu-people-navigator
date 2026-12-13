@@ -102,10 +102,11 @@
       }
       results.push({ type: '人物', title: person.name, sub, id: person.id, rank, matchReason, ...(sceneId && { sceneId }) });
     });
-    function addResult(type, title, fields, reasons, id, date, rank) {
+    function addResult(type, title, fields, reasons, id, date) {
       const text = fields.join(' ');
       if (!matches(text)) return;
       const index = fields.findIndex(matches);
+      const rank = type === '事件' && index === 0 ? (normalise(title) === normalizedQuery ? 0 : 1) : 2;
       results.push({ type, title, id, rank,
         sub: matchSnippet(index === 0 && date ? date : fields[index] || text, query),
         matchReason: reasons[index] || (type === '勢力' ? '勢力一致' : '事件内一致') });
@@ -119,7 +120,7 @@
       const names = incident.participants.flatMap(item => [item.displayName,
         ...domain.readingKanasFor(peopleById.get(item.personId), item.displayName)]);
       addResult('事件', incident.title, [incident.title, incident.summary, ...names],
-        ['事件名一致', '事件本文一致', ...names.map(() => '参加者一致')], incident.id, incident.date, -1);
+        ['事件名一致', '事件本文一致', ...names.map(() => '参加者一致')], incident.id, incident.date);
     });
     Object.entries(data.events).forEach(([id, event]) => {
       const body = [event.description, ...event.issues, ...event.causes, ...event.results];
@@ -129,7 +130,7 @@
     const limits = { '人物': 8, '勢力': 3, '事件': 3 };
     return ['人物', '勢力', '事件'].flatMap(type => results
       .filter(result => result.type === type)
-      .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
+      .sort((a, b) => a.rank - b.rank)
       .slice(0, limits[type])
       .map(({ rank, ...result }) => result));
   }

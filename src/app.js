@@ -120,12 +120,14 @@
 
   function setScene(sceneIndex, options = {}) {
     searchController.clearStatus();
+    // Selecting a faction also selects a representative. Keep the user's original choice.
+    state.followPerson ??= state.view !== 'factions';
     window.BM_STATE.setScene(state, data, sceneIndex);
     if (options.view && window.BM_STATE.views.has(options.view)) {
       state.view = options.view;
       state.selectedIncident = '';
     }
-    window.BM_STATE.ensureSelections(state, data, domain);
+    window.BM_STATE.ensureSelections(state, data, domain, state.followPerson);
     renderAll({ historyMode: options.historyMode || 'push' });
     if (options.scroll) $('.card-button.selected')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
@@ -137,8 +139,11 @@
     renderAll({ historyMode: 'push' });
   }
 
-  function revealPersonDetail() {
-    if (!window.matchMedia('(max-width: 920px)').matches) return;
+  function revealPersonDetail(fromMap = false) {
+    if (!window.matchMedia('(max-width: 920px)').matches) {
+      if (fromMap) revealTarget($('#personDetail .detail-title'));
+      return;
+    }
     requestAnimationFrame(() => {
       $('#personDetail').scrollIntoView({ block: 'start', behavior: 'auto' });
       $('#personBackToList')?.focus({ preventScroll: true });
@@ -157,6 +162,11 @@
     searchController.clearStatus();
     state.view = view;
     renderAll({ historyMode: 'push' });
+  }
+
+  function openMap() {
+    setView('map');
+    revealTarget($('#historyMap'), $('#view-map'));
   }
 
   function openEvent(id, options = {}) {
@@ -179,12 +189,15 @@
       .find(button => button.dataset.eventPerson === options.personId);
     // Keep the involvement category beside the role even in the middle of a long lane.
     if (personCard) personCard.querySelector('.incident-focus-label').hidden = false;
-    const target = personCard || $('#eventDetailTitle');
-    if (target) {
-      target.style.scrollMarginTop = `${$('.tabs-shell').getBoundingClientRect().height + 16}px`;
-      target.scrollIntoView({ block: 'start', behavior: 'auto' });
-      target.focus({ preventScroll: true });
-    }
+    revealTarget(personCard || $('#eventDetailTitle'));
+  }
+
+  function revealTarget(target, container = target) {
+    if (!target) return;
+    if (target.tabIndex < 0) target.tabIndex = -1;
+    container.style.scrollMarginTop = `${$('.tabs-shell').getBoundingClientRect().height + 16}px`;
+    container.scrollIntoView({ block: 'start', behavior: 'auto' });
+    target.focus({ preventScroll: true });
   }
 
   function syncRoute(historyMode = 'replace') {
@@ -197,7 +210,7 @@
     renderAll({ historyMode: 'push' });
   }
 
-  Object.assign(actions, { openEvent, revealPersonDetail, selectFaction, selectGuide, selectPerson, setScene, setView, syncRoute });
+  Object.assign(actions, { openEvent, openMap, revealPersonDetail, selectFaction, selectGuide, selectPerson, setScene, setView, syncRoute });
 
   function clearCopyStatuses() {
     $$('[data-copy-status]').forEach(status => { status.textContent = ''; });
@@ -308,9 +321,9 @@
   $('#globalSearch').addEventListener('keydown', searchController.handleKeydown);
   ['compositionstart', 'compositionupdate', 'compositionend', 'beforeinput', 'keyup', 'blur'].forEach(type =>
     $('#globalSearch').addEventListener(type, searchController.handleIME));
-  document.addEventListener('click', event => {
-    if (!event.target.closest('.global-search')) searchController.close();
-  });
+  ['click', 'focusin'].forEach(type => document.addEventListener(type, event => {
+    if (!$('#searchResults').hidden && !event.target.closest('.global-search')) searchController.close();
+  }));
   document.addEventListener('keydown', event => {
     if (event.key === '/' && document.activeElement !== $('#globalSearch')) {
       event.preventDefault();

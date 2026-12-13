@@ -32,9 +32,19 @@ test('search normalization and aliases retain current behavior', () => {
   assert.equal(normalise(' 桂・小 五郎 '), '桂小五郎');
   assert.equal(searchAll(data, '桂小五郎')[0].id, 'kido');
   assert.equal(searchAll(data, '木戸孝允').find(result => result.id === 'kido').title, '木戸孝允');
-  assert.equal(searchAll(data, '大政奉還').find(result => result.type === '事件').id, 'taisei-hokan');
   assert.deepEqual([...new Set(searchAll(data, '幕府').map(result => result.type))], ['人物', '勢力', '事件']);
   assert.equal(searchAll(data, '').length, 0);
+});
+
+test('event titles rank ahead of body matches before applying the three-result limit', () => {
+  const events = query => searchAll(data, query).filter(result => result.type === '事件');
+  assert.deepEqual(events('大政奉還').slice(0, 2).map(result => result.id), ['taisei', 'taisei-hokan']);
+  for (const [query, title] of [['攘夷', '攘夷実行と薩英戦争'], ['京都', '浪士組の上洛と京都残留']]) {
+    const results = events(query);
+    assert.equal(results.length, 3);
+    assert.equal(results[0].title, title);
+    assert.equal(results[0].matchReason, '事件名一致');
+  }
 });
 
 test('search highlighting preserves text safely', () => {
