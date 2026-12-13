@@ -94,6 +94,7 @@ function projectLegacyData(data) {
           displayName: entry.status.display,
           role: entry.status.role,
           factionId: factionId(entry.status.faction || person.defaultFaction),
+          ...(entry.status.factionRelation && { factionRelation: entry.status.factionRelation }),
           stance: entry.status.stance,
           importance: entry.status.importance,
           evidence: entry.status.evidence

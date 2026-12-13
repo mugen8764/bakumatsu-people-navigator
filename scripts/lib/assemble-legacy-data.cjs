@@ -96,6 +96,7 @@ function assembleLegacyData(documents) {
           ...(status.factionId !== person.defaultFactionId
             ? { faction: requiredMapping(factionNameById, status.factionId, 'faction name') }
             : {}),
+          ...(status.factionRelation && { factionRelation: status.factionRelation }),
           stance: status.stance,
           importance: status.importance,
           evidence: evidence(status.evidence)
