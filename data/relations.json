@@ -2249,15 +2249,16 @@
       "startSceneId": "1858-ansei",
       "endSceneId": "1862-bunkyu",
       "label": "改革協力",
-      "text": "斉彬は一橋派の中心として将軍継嗣問題から幕政改革を図り、久光は1862年に幕政改革を求める勅命を幕府へ伝えた。",
+      "text": "斉彬は一橋派の中心として将軍継嗣問題から幕政改革を図り、久光は1862年に幕政改革を求める勅使・大原重徳に同行して江戸へ下った。",
       "evidence": {
         "sourceIds": [
           "kagoshima_nariakira",
           "kagoshima_tobaku_transition",
-          "kyoto_kinmon"
+          "kyoto_kinmon",
+          "ndl_portrait_ohara"
         ],
         "reviewStatus": "verified",
-        "note": "鹿児島県で斉彬の一橋派としての幕政改革と久光の公武合体による幕政改革、京都市で久光が1862年に勅命を幕府へ伝えたことを確認。開始時点を1858年へ修正。"
+        "note": "鹿児島県で斉彬の一橋派としての幕政改革と久光の公武合体、京都市と国立国会図書館で久光の江戸下向と勅使・大原重徳への同行を確認。"
       }
     },
     {
@@ -2408,15 +2409,15 @@
       "startSceneId": "1867-taisei",
       "endSceneId": "1868-toba",
       "label": "政権返上から排除",
-      "text": "慶喜が大政奉還を行った後、朝廷は1867年12月9日の王政復古の大号令で幕府と従来の朝廷制度を廃止し、三職を置いた。",
+      "text": "慶喜の大政奉還後、朝廷は1867年12月9日の王政復古の大号令で幕府と従来の朝廷制度を廃止し、三職を置くことを決めた。",
       "evidence": {
         "sourceIds": [
           "archives_royal_restoration",
-          "ndl_ryoma_political_plan",
+          "ndl_modern_timeline",
           "kyoto_restoration_transition"
         ],
         "reviewStatus": "verified",
-        "note": "国立国会図書館と京都市で大政奉還、国立公文書館で王政復古による幕府・従来の朝廷制度廃止と三職設置を確認。"
+        "note": "京都市で大政奉還から王政復古への流れ、国立公文書館で幕府廃止と三職を置く決定を確認。国立国会図書館の年表は三職設置を12月17日とする。"
       }
     },
     {

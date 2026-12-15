@@ -12,9 +12,9 @@
         "徳川幕府"
       ],
       "evidence": {
-        "sourceIds": ["archives_timeline", "ndl_modern_timeline", "kyoto_restoration_transition"],
+        "sourceIds": ["archives_timeline", "ndl_modern_timeline", "kyoto_restoration_transition", "archives_royal_restoration"],
         "reviewStatus": "verified",
-        "note": "公的年表と京都市解説で条約締結、長州征討、大政奉還、王政復古を確認。"
+        "note": "公的年表と京都市で条約締結から王政復古までの経緯、国立公文書館の大号令の解説で幕府廃止を確認。"
       }
     },
     {
@@ -118,9 +118,9 @@
         "壬生浪士組"
       ],
       "evidence": {
-        "sourceIds": ["archives_timeline", "kyoto_kinmon"],
+        "sourceIds": ["archives_timeline", "kyoto_kinmon", "ndl_portrait_kondo_detail"],
         "reviewStatus": "verified",
-        "note": "国立公文書館と京都市の解説で新選組の池田屋襲撃と京都での活動を確認。"
+        "note": "国立公文書館と京都市で池田屋襲撃、国立国会図書館の近藤勇の解説で京都守護職松平容保の下での治安維持を確認。"
       }
     },
     {

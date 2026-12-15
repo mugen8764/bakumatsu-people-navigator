@@ -1117,8 +1117,8 @@
       "displayName": "島津久光",
       "role": "薩摩藩国父",
       "factionId": "satsuma",
-      "stance": "大兵を率いて上洛し、孝明天皇へ幕府との協調を訴えたのち、勅命を伝えるため江戸へ下る。",
-      "importance": "寺田屋に集結した薩摩藩の尊攘急進派を藩士に鎮撫させ、幕政改革を求める勅命を江戸へ伝えた。",
+      "stance": "藩兵を率いて上洛し、孝明天皇に幕府との協調を訴える。",
+      "importance": "寺田屋に集まった薩摩藩の尊攘急進派を藩士に鎮撫させ、幕政改革を求める勅使・大原重徳に同行して江戸へ下った。",
       "evidence": {
         "sourceIds": [
           "kyoto_kinmon",
@@ -1126,7 +1126,7 @@
           "ndl_portrait_ohara"
         ],
         "reviewStatus": "verified",
-        "note": "京都市の解説で率兵上洛、朝廷への幕府協調要請、江戸への勅命伝達、鹿児島県の解説で寺田屋事件の鎮撫、国立国会図書館で大原重徳との江戸下向を確認。"
+        "note": "京都市で率兵上洛と幕府との協調要請、鹿児島県で寺田屋事件の鎮撫、国立国会図書館で勅使・大原重徳への同行を確認。"
       }
     },
     {
@@ -3600,10 +3600,11 @@
       "evidence": {
         "sourceIds": [
           "archives_timeline",
-          "kyoto_kinmon"
+          "kyoto_kinmon",
+          "yamaguchi_choshu_reform"
         ],
         "reviewStatus": "verified",
-        "note": "京都市で朝廷による解兵命令と長州追討決定、国立公文書館で禁門の変・第一次長州戦争・長州藩の恭順を確認。孝明天皇個人の意思決定としては断定せず、在位中の朝廷の行動として記述。"
+        "note": "京都市で変前の朝廷の解兵命令と追討決定、山口県立山口図書館と国立公文書館で変後の朝敵扱いと第一次長州征討を確認。孝明天皇個人の意思とは断定しない。"
       }
     },
     {
@@ -4694,7 +4695,7 @@
       "factionId": "tosa",
       "factionRelation": "origin",
       "stance": "薩摩藩などの援助を受け、長崎で海運を中心とする亀山社中を結成する。",
-      "importance": "長州向けの鉄砲・汽船購入と輸送は1866年の活動であり、1865年の結成と分ける。",
+      "importance": "長崎市の解説では、社中は翌1866年に長州藩のために鉄砲や汽船を買い、輸送した。",
       "evidence": {
         "sourceIds": [
           "nagasaki_kameyama_1865",
@@ -4703,7 +4704,7 @@
           "ryoma_museum_pardons"
         ],
         "reviewStatus": "verified",
-        "note": "長崎市で1865年の亀山社中設立、薩摩藩などの援助、海運中心の活動を確認。同市が長州向け鉄砲・汽船購入を1866年としているため、従来の1865年欄から除外。"
+        "note": "長崎市「歌で巡るながさき」で1865年の設立・援助・海運、「じまん」その14で1866年の購入・輸送を確認。初回の購入年は断定しない。"
       }
     },
     {
@@ -4720,13 +4721,15 @@
       "evidence": {
         "sourceIds": [
           "ndl_history_satcho",
+          "kagoshima_satcho_alliance",
+          "kyohaku_kido_ryoma_letter",
           "nagasaki_kameyama_1865",
           "ndl_kameyama_trade",
           "kochi_ryoma_1862",
           "ryoma_museum_pardons"
         ],
         "reviewStatus": "verified",
-        "note": "国際子ども図書館で龍馬・中岡の仲介と木戸書状に残る龍馬の朱書裏書、長崎市で亀山社中の設立・活動背景、国立国会図書館「亀山社中と兵庫商社」で龍馬の会長就任を確認。社中代表の背景と盟約の仲介・内容確認の役割を区別する。"
+        "note": "長崎市で社中の設立と活動、国立国会図書館で会長就任を確認。黎明館で盟約当事者と仲介者、国際子ども図書館と京都国立博物館の解説で木戸の依頼と裏書を確認。会談当日の出席は断定しない。"
       }
     },
     {
@@ -6826,14 +6829,17 @@
       "displayName": "楠本イネ",
       "role": "長崎に戻り診療へ",
       "factionId": "medicine-learning",
-      "stance": "前年1859年に長崎で開業し、父シーボルトと再会した。",
+      "stance": "前年の1859年、長崎で父シーボルトと再会した。長崎市の解説では、この年に長崎で開業したとされる。",
       "importance": "開港地の医療と国際交流をたどる。",
       "evidence": {
         "sourceIds": [
           "seiyo_ine_timeline",
-          "nagasaki_ine_practice"
+          "nagasaki_ine_practice",
+          "utokyo_siebold_reunion",
+          "ndl_portrait_ine"
         ],
-        "reviewStatus": "verified"
+        "reviewStatus": "verified",
+        "note": "東京大学総合研究博物館で1859年の再会を確認。西予市は帰郷と開業を1858〜59年の幅で記す。長崎市が伝える開業年と国立国会図書館が記す1861年の受講を区別し、初開業年は確定しない。"
       }
     },
     {

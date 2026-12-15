@@ -191,10 +191,12 @@
         "sourceIds": [
           "archives_timeline",
           "yamaguchi_library_kinmon",
-          "kyoto_kinmon"
+          "kyoto_kinmon",
+          "ndl_history_satcho",
+          "yamaguchi_choshu_reform"
         ],
         "reviewStatus": "verified",
-        "note": "国立公文書館、山口県立山口図書館、京都市の解説で一連の事件を確認。"
+        "note": "京都市と山口県立山口図書館で池田屋から禁門の変への経緯と交戦、国際子ども図書館で征討命令、国立公文書館と山口県立山口図書館で下関砲撃を確認。"
       }
     },
     {
@@ -263,10 +265,11 @@
         "sourceIds": [
           "archives_timeline",
           "yamaguchi_choshu_reform",
-          "kyoto_restoration_transition"
+          "kyoto_restoration_transition",
+          "ndl_portrait_yoshinobu_detail"
         ],
         "reviewStatus": "verified",
-        "note": "国立公文書館、山口県立図書館、京都市の解説で長州側の準備、薩摩の参戦拒否、家茂病没と休戦を確認。"
+        "note": "山口県立山口図書館で長州側の準備と幕府軍の敗退、京都市で薩摩の参戦拒否、国立公文書館で家茂病没と休戦、国立国会図書館で慶喜の将軍就任を確認。"
       }
     },
     {
@@ -290,7 +293,7 @@
           "kyoto_restoration_transition"
         ],
         "reviewStatus": "verified",
-        "note": "国立国会図書館と京都市の解説で後藤の進言、大政奉還上表、王政復古と三職設置を確認。"
+        "note": "京都市で大政奉還から王政復古への流れ、国立国会図書館の主要年表で後藤の進言、10月14日の上表、12月9日の大号令と同月17日の三職設置を確認。"
       }
     },
     {

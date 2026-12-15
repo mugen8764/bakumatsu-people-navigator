@@ -1,23 +1,23 @@
 {
   "meta": {
     "title": "幕末人物・勢力ナビ 1853–1869",
-    "version": "1.0.140",
-    "updated": "2026-12-13"
+    "version": "1.0.141",
+    "updated": "2026-12-15"
   },
   "sources": {
     "archives_timeline": {
       "title": "国立公文書館「激動幕末・年表」",
       "url": "https://www.archives.go.jp/exhibition/digital/bakumatsu/history.html",
       "note": "幕末の主要事件と公文書資料への入口。 現代の展示年表。征討に向けた前年の出立と1866年の戦闘・休戦の順序を確認し、各人物の現場参加や停止の単一原因の根拠に流用しない。",
-      "locator": "「年表」嘉永6年（1853）～明治2年（1869）の各項。今回再確認：1864年の恭順、1865年の長州再征出立、1866年の第二次戦闘・家茂病没・休戦",
-      "contentCheckedAt": "2026-10-01"
+      "locator": "「年表」嘉永6年～明治2年。文久3年の攘夷期限上奏、元治元年の池田屋・禁門の変・第一次長州戦争・下関砲撃・恭順、慶応元年の長州再征出立、同2年の戦闘・家茂病没・休戦、同3年の大政奉還・王政復古",
+      "contentCheckedAt": "2026-12-15"
     },
     "ndl_modern_timeline": {
       "title": "国立国会図書館「史料にみる日本の近代・年表」",
       "url": "https://www.ndl.go.jp/modern/utility/chronology.html",
       "note": "黒船来航、大政奉還、王政復古などの主要年表。",
-      "locator": "「主要年表」嘉永～慶応の項。安政5年（1858）6月19日の日米修好通商条約調印、9月7日の安政の大獄開始（ともに旧暦）",
-      "contentCheckedAt": "2026-12-13"
+      "locator": "「主要年表」安政5年6月19日の日米修好通商条約調印と9月7日の安政の大獄開始、慶応3年6月の進言、10月14日の大政奉還上表、12月9日の大号令と17日の三職設置（旧暦）",
+      "contentCheckedAt": "2026-12-15"
     },
     "ndl_handwriting": {
       "title": "国立国会図書館「あの人の直筆・人物一覧」",
@@ -154,10 +154,10 @@
     },
     "kyoto_kinmon": {
       "title": "京都市上京区「幕末動乱と禁門の変」",
-      "url": "https://www.city.kyoto.lg.jp/kamigyo/page/0000012502.html",
-      "note": "自治体の後世の解説。薩摩・会津と長州の対立・戦闘の範囲を確認。久光を藩主とする表記や価値評価、政治的動機の断定は採用しない。",
-      "locator": "「幕末動乱と禁門の変」第4〜6段落（1863年の京都からの排除、元治元年7月19日の諸藩との戦闘、大火）",
-      "contentCheckedAt": "2026-10-01"
+      "url": "https://warp.ndl.go.jp/web/20090316130651/http://www.city.kyoto.lg.jp/kamigyo/page/0000012502.html",
+      "note": "京都市の解説。久光を藩主とする表記や動機の評価は採用せず、朝廷の判断と天皇個人の意思を区別する。",
+      "locator": "国立国会図書館WARP保存版（2009年3月16日）。第2〜4段落の和宮降嫁・久光の上洛と江戸下向・長州勢追放、第5〜6段落の池田屋・解兵命令と追討決定・蛤御門での戦闘と大火",
+      "contentCheckedAt": "2026-12-15"
     },
     "yamaguchi_choshu_reform": {
       "title": "山口県立山口図書館「四境戦争～時代の流れを変えた戦い～」",
@@ -173,8 +173,10 @@
     },
     "kyoto_restoration_transition": {
       "title": "京都市上京区「東京遷都と京都の復興」",
-      "url": "https://www.city.kyoto.lg.jp/kamigyo/page/0000012512.html",
-      "note": "第二次長州征討、大政奉還、王政復古、鳥羽・伏見から江戸開城までの経緯。"
+      "url": "https://warp.ndl.go.jp/web/20090316130651/http://www.city.kyoto.lg.jp/kamigyo/page/0000012512.html",
+      "note": "第二次長州征討から王政復古への経緯。三職の設置日は国立国会図書館の年表で確認。",
+      "locator": "国立国会図書館WARP保存版（2009年3月16日）。第1段落の薩摩藩の参戦拒否、家茂の病死、慶喜の大政奉還と同年12月の王政復古",
+      "contentCheckedAt": "2026-12-15"
     },
     "ndl_ryoma_political_plan": {
       "title": "国立国会図書館「坂本龍馬の政体構想」",
@@ -360,7 +362,9 @@
     "ndl_portrait_ohara": {
       "title": "国立国会図書館「近代日本人の肖像・大原重徳」",
       "url": "https://www.ndl.go.jp/portrait/datas/6167/",
-      "note": "1862年の幕政改革勅使として島津久光と江戸へ赴いた経歴。"
+      "note": "幕政改革の勅使は大原重徳で、島津久光が同行した。",
+      "locator": "「解説」文久2年（1862）の赦免と江戸下向",
+      "contentCheckedAt": "2026-12-15"
     },
     "kochi_takechi_kyoto": {
       "title": "高知県立坂本龍馬記念館「企画展・半平太と京都」",
@@ -449,8 +453,8 @@
       "title": "国立公文書館「王政復古の大号令が発せられる」",
       "url": "https://www.archives.go.jp/ayumi/kobetsu/k03_1867_01.html",
       "note": "国立公文書館の展示解説を確認。掲載史料は「単行書・詔勅録・巻之一・内部上」に収められた大号令。今回は解説本文を確認した範囲で、掲載原史料全コマの翻刻確認ではない。",
-      "locator": "「解説」1867年12月9日、幕府・摂政・関白等の廃止と総裁・議定・参与の三職設置",
-      "contentCheckedAt": "2026-10-01"
+      "locator": "「解説」1867年12月9日、幕府・摂政・関白等の廃止と総裁・議定・参与の三職を置く決定",
+      "contentCheckedAt": "2026-12-15"
     },
     "kyoto_fushimi_history": {
       "title": "京都市伏見区「江戸時代～幕末・港湾商業都市の繁栄」",
@@ -1119,10 +1123,10 @@
     },
     "nagasaki_kameyama_1865": {
       "title": "長崎市「歌で巡るながさき・亀山社中跡」",
-      "url": "https://www.city.nagasaki.lg.jp/nagazine/uta/060110/",
-      "note": "坂本龍馬が薩摩藩などの援助を得て1865年に亀山社中を設立し、海運を中心に活動した経緯。 長崎市の現代の散策・歴史解説。亀山社中の活動背景を支え、薩長会談当日の役職・出席や盟約条文を示す資料ではない。",
-      "locator": "「（4）亀山社中（かめやましゃちゅう）跡」第1段落：1865年設立、薩摩藩等の援助、海運業",
-      "contentCheckedAt": "2026-10-06"
+      "url": "https://warp.ndl.go.jp/web/20260907114455/https://www.city.nagasaki.lg.jp/nagazine/uta/060110/index.html",
+      "note": "坂本龍馬による社中の設立と活動を伝える。翌年の輸送や薩長会談への出席を示す資料ではない。",
+      "locator": "国立国会図書館WARP保存版（2026年9月7日）。「（4）亀山社中跡」第1段落の1865年設立、薩摩藩などの援助、海運業",
+      "contentCheckedAt": "2026-12-15"
     },
     "kochi_goto_1865": {
       "title": "高知県立坂本龍馬記念館「後藤象二郎誕生地」",
@@ -1612,23 +1616,23 @@
     "ndl_portrait_ine": {
       "title": "国立国会図書館「楠本イネ」",
       "url": "https://www.ndl.go.jp/portrait/datas/6229/",
-      "note": "蘭方産科医としての経歴、師、1861年の長崎での開業と受講、別称、肖像。1862〜63年の診療・受講継続や伊篤名の使用期間は示さない。1870年の上京・東京開業は1867〜69年の現職へ遡及しない。",
-      "locator": "生没年・別称・肖像／「解説」の蘭方産科医・師の経歴、文久元（1861）年の長崎開業と長崎養生所ポンペらの講義、明治3（1870）年上京・築地開業",
-      "contentCheckedAt": "2026-11-21"
+      "note": "1861年の記述から長崎で初めて開業した年は確定できない。1862〜63年の診療・受講継続や伊篤名の使用期間も示さない。1870年の上京・東京開業は1867〜69年の現職へ遡及しない。",
+      "locator": "生没年・別称・肖像／「解説」の蘭方産科医と師の経歴、文久元（1861）年に長崎で開業のかたわら長崎養生所のポンペらに学んだこと、明治3（1870）年の上京・築地開業",
+      "contentCheckedAt": "2026-12-15"
     },
     "seiyo_ine_timeline": {
       "title": "西予市「楠本イネの生涯について」",
       "url": "https://www.city.seiyo.ehime.jp/material/files/group/7/ine.pdf",
       "note": "1854〜57年の学習、長崎帰郷、1864年の伊篤への改名、1866年の産科学習。改名の月日や当時の署名使用期間は示さない。1869年の大坂移住・看護や1870年以後の東京開業・宮中の仕事を、それ以前の各時点へ遡及しない。幼少期の修学年は後年の市の調査と異なるため採用しない。参考文献は『宇和の人物伝』で、日付付き原史料の直接確認とは区別する。",
-      "locator": "2頁「イネ、再び卯之町へ」1854〜57年／「父シーボルトとの再会」1858〜59年／「イネ改名」1864年（伊篤、月日なし）。3頁「娘 高子の結婚」1866年（産科学習）／「母 滝の死去」1869年／「最盛時代」1870〜76年",
-      "contentCheckedAt": "2026-11-21"
+      "locator": "2頁「イネ、再び卯之町へ」1854〜57年／「父シーボルトとの再会」1858〜59年（長崎への帰郷・開業・再会）／「イネ改名」1864年（伊篤、月日なし）。3頁「娘 高子の結婚」1866年（産科学習）／「母 滝の死去」1869年／「最盛時代」1870〜76年",
+      "contentCheckedAt": "2026-12-15"
     },
     "nagasaki_ine_practice": {
       "title": "長崎市「ナガジン 楠本イネ開業地跡」",
-      "url": "https://www.city.nagasaki.lg.jp/nagazine/hakken0509/index1.html",
-      "note": "1859年の長崎帰郷と開業を確認。",
-      "locator": "楠本イネ開業地跡 MAP7",
-      "contentCheckedAt": "2026-09-12"
+      "url": "https://warp.ndl.go.jp/web/20260907132650/https://www.city.nagasaki.lg.jp/nagazine/hakken0509/index1.html",
+      "note": "長崎市は1859年の帰郷・開業と伝える。国立国会図書館の人物紹介は、1861年に長崎で開業のかたわらポンペらの講義を受けたと記す。",
+      "locator": "国立国会図書館WARP保存版（2026年9月7日）。「楠本イネ開業地跡」MAP7 第1〜2段落の修学、父の再来崎に伴う帰郷と開業",
+      "contentCheckedAt": "2026-12-15"
     },
     "tosashimizu_manjiro": {
       "title": "土佐清水市「ジョン万次郎の歴史」",
@@ -2994,6 +2998,13 @@
       "note": "浪士隊参加前の近藤勇・土方歳三と試衛館での天然理心流の修行、近藤の1861年の四代目襲名、両者の1863年の上洛。",
       "locator": "第1回「試衛館」【1】試衛館とは？、【2】近藤勇と試衛館（文久元年・文久3年）",
       "contentCheckedAt": "2026-11-30"
+    },
+    "utokyo_siebold_reunion": {
+      "title": "東京大学総合研究博物館「シーボルトの21世紀」大場秀章",
+      "url": "https://umdb.um.u-tokyo.ac.jp/DKankoub/Publish_db/2003Siebold21/01/010100.html",
+      "note": "シーボルトと娘のイネ（稲）が再会した年と場所を確認。開業年は示していない。",
+      "locator": "第1章「だが，公式の立場での日本再訪は実現せず」で始まる段落の1859年の長崎再上陸と父娘の再会",
+      "contentCheckedAt": "2026-12-15"
     }
   },
   "factions": {
@@ -3009,7 +3020,8 @@
         "sourceIds": [
           "archives_timeline",
           "ndl_modern_timeline",
-          "kyoto_restoration_transition"
+          "kyoto_restoration_transition",
+          "archives_royal_restoration"
         ],
         "reviewStatus": "verified"
       }
@@ -3116,7 +3128,8 @@
       "evidence": {
         "sourceIds": [
           "archives_timeline",
-          "kyoto_kinmon"
+          "kyoto_kinmon",
+          "ndl_portrait_kondo_detail"
         ],
         "reviewStatus": "verified"
       }
@@ -3487,7 +3500,9 @@
         "sourceIds": [
           "archives_timeline",
           "yamaguchi_library_kinmon",
-          "kyoto_kinmon"
+          "kyoto_kinmon",
+          "ndl_history_satcho",
+          "yamaguchi_choshu_reform"
         ],
         "reviewStatus": "verified"
       }
@@ -3553,7 +3568,8 @@
         "sourceIds": [
           "archives_timeline",
           "yamaguchi_choshu_reform",
-          "kyoto_restoration_transition"
+          "kyoto_restoration_transition",
+          "ndl_portrait_yoshinobu_detail"
         ],
         "reviewStatus": "verified"
       }
@@ -12438,8 +12454,8 @@
         "1862-bunkyu": {
           "display": "島津久光",
           "role": "薩摩藩国父",
-          "stance": "大兵を率いて上洛し、孝明天皇へ幕府との協調を訴えたのち、勅命を伝えるため江戸へ下る。",
-          "importance": "寺田屋に集結した薩摩藩の尊攘急進派を藩士に鎮撫させ、幕政改革を求める勅命を江戸へ伝えた。",
+          "stance": "藩兵を率いて上洛し、孝明天皇に幕府との協調を訴える。",
+          "importance": "寺田屋に集まった薩摩藩の尊攘急進派を藩士に鎮撫させ、幕政改革を求める勅使・大原重徳に同行して江戸へ下った。",
           "evidence": {
             "sourceIds": [
               "kyoto_kinmon",
@@ -15131,7 +15147,8 @@
           "evidence": {
             "sourceIds": [
               "archives_timeline",
-              "kyoto_kinmon"
+              "kyoto_kinmon",
+              "yamaguchi_choshu_reform"
             ],
             "reviewStatus": "verified"
           }
@@ -16341,7 +16358,7 @@
           "role": "亀山社中を結成",
           "factionRelation": "origin",
           "stance": "薩摩藩などの援助を受け、長崎で海運を中心とする亀山社中を結成する。",
-          "importance": "長州向けの鉄砲・汽船購入と輸送は1866年の活動であり、1865年の結成と分ける。",
+          "importance": "長崎市の解説では、社中は翌1866年に長州藩のために鉄砲や汽船を買い、輸送した。",
           "evidence": {
             "sourceIds": [
               "nagasaki_kameyama_1865",
@@ -16361,6 +16378,8 @@
           "evidence": {
             "sourceIds": [
               "ndl_history_satcho",
+              "kagoshima_satcho_alliance",
+              "kyohaku_kido_ryoma_letter",
               "nagasaki_kameyama_1865",
               "ndl_kameyama_trade",
               "kochi_ryoma_1862",
@@ -18989,12 +19008,14 @@
         "1860-sakurada": {
           "display": "楠本イネ",
           "role": "長崎に戻り診療へ",
-          "stance": "前年1859年に長崎で開業し、父シーボルトと再会した。",
+          "stance": "前年の1859年、長崎で父シーボルトと再会した。長崎市の解説では、この年に長崎で開業したとされる。",
           "importance": "開港地の医療と国際交流をたどる。",
           "evidence": {
             "sourceIds": [
               "seiyo_ine_timeline",
-              "nagasaki_ine_practice"
+              "nagasaki_ine_practice",
+              "utokyo_siebold_reunion",
+              "ndl_portrait_ine"
             ],
             "reviewStatus": "verified"
           }
@@ -25131,12 +25152,13 @@
       "start": 2,
       "end": 4,
       "label": "改革協力",
-      "text": "斉彬は一橋派の中心として将軍継嗣問題から幕政改革を図り、久光は1862年に幕政改革を求める勅命を幕府へ伝えた。",
+      "text": "斉彬は一橋派の中心として将軍継嗣問題から幕政改革を図り、久光は1862年に幕政改革を求める勅使・大原重徳に同行して江戸へ下った。",
       "evidence": {
         "sourceIds": [
           "kagoshima_nariakira",
           "kagoshima_tobaku_transition",
-          "kyoto_kinmon"
+          "kyoto_kinmon",
+          "ndl_portrait_ohara"
         ],
         "reviewStatus": "verified"
       }
@@ -25272,11 +25294,11 @@
       "start": 11,
       "end": 12,
       "label": "政権返上から排除",
-      "text": "慶喜が大政奉還を行った後、朝廷は1867年12月9日の王政復古の大号令で幕府と従来の朝廷制度を廃止し、三職を置いた。",
+      "text": "慶喜の大政奉還後、朝廷は1867年12月9日の王政復古の大号令で幕府と従来の朝廷制度を廃止し、三職を置くことを決めた。",
       "evidence": {
         "sourceIds": [
           "archives_royal_restoration",
-          "ndl_ryoma_political_plan",
+          "ndl_modern_timeline",
           "kyoto_restoration_transition"
         ],
         "reviewStatus": "verified"
