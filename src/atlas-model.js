@@ -48,7 +48,7 @@
   }
 
   function createAtlasModel(reading, factionIds) {
-    function resolve({ sceneId, limitId, mode = 'current', kind, id }) {
+    function resolve({ sceneId, limitId, mode = 'current', kind, id, via }) {
       // Only the history projection contains the complete, permitted scene index.
       const history = reading.extract({ sceneId, limitId, mode: 'history' });
       const scope = mode === 'history' ? history : reading.extract({ sceneId, limitId, mode });
@@ -60,7 +60,7 @@
       const center = [
         ...people.map(personNode), ...factions.map(factionNode), ...incidents.map(incidentNode)
       ].find(node => node.kind === kind && node.id === id) || null;
-      const result = { scene, people, factions, incidents, center, edges: [] };
+      const result = { scene, people, factions, incidents, center, edges: [], guide: [], origin: null };
       if (!center) return result;
       if (kind === 'incident') {
         const incident = incidents.find(item => item.id === id);
@@ -111,28 +111,28 @@
         });
       }
 
-      if (personal) edges.push(...personIncidents(scope.incidents, id));
-      else if (kind === 'faction') {
-        for (const incident of scope.incidents) {
-          const parent = history.scenes[order.get(incident.sceneId)];
-          if (!parent.factionIds.includes(id)) continue;
-          edges.push({
-            target: incidentNode(incident), category: 'related', label: '同時点',
-            detail: '同じ時点の事件（この勢力の参加を示す線ではありません）',
-            sceneId: incident.sceneId, incidentId: incident.id, evidence: incident.evidence
-          });
-        }
+      const byScene = (a, b) => Number(current(b)) - Number(current(a)) || order.get(b.sceneId) - order.get(a.sceneId);
+      if (personal) {
+        const incidentEdges = personIncidents(scope.incidents, id);
+        edges.push(...incidentEdges);
+        // Re-resolve the participant in the permitted projection, never a person-to-person tie.
+        result.origin = incidentEdges.find(e => current(e) && e.involvement && e.incidentId === via) || null;
+      } else if (kind === 'faction') {
+        // The parent scene is an index, not evidence of participation in its incidents.
+        const parent = i => history.scenes[order.get(i.sceneId)];
+        const named = i => parent(i).title.includes(i.title);
+        result.guide = scope.incidents.filter(i => parent(i).factionIds.includes(id))
+          .sort((a, b) => byScene(a, b) || Number(named(b)) - Number(named(a)))
+          .map(incidentNode);
       }
 
-      // Surface direct ties, main actors and events named by the scene before the full list.
+      // Surface direct ties and main actors before the full list.
       function priority(edge) {
         if (edge.category === 'period') return 0;
-        if (edge.category === 'related') return scene.title.includes(edge.target.title) ? 2 : 3;
-        if (!personal && !scene.people.includes(edge.target.id)) return 4;
+        if (!personal && !scene.people.includes(edge.target.id)) return 2;
         return 1;
       }
-      edges.sort((a, b) => Number(current(b)) - Number(current(a))
-        || order.get(b.sceneId) - order.get(a.sceneId) || priority(a) - priority(b));
+      edges.sort((a, b) => byScene(a, b) || priority(a) - priority(b));
       return result;
     }
     return { resolve };
