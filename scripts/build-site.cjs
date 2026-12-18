@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { preparePreview } = require('./lib/preview.cjs');
 
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
@@ -41,8 +42,13 @@ for (const entry of entries) {
   }
 }
 
+// Resolve the preview against the files actually copied into dist.
+const preview = preparePreview(fs.readFileSync(path.join(root, 'preview.html'), 'utf8'),
+  file => fs.readFileSync(path.join(output, file), 'utf8'));
+fs.writeFileSync(path.join(output, 'preview.html'), preview.html, 'utf8');
+
 execFileSync(process.execPath, [path.join(__dirname, 'check-release.cjs'), '--root=dist'], {
   cwd: root,
   stdio: 'inherit'
 });
-console.log(`Static site built: dist/ (${entries.length} release entries).`);
+console.log(`Static site built: dist/ (${entries.length} release entries + preview.html, preview assets ${preview.version}).`);
