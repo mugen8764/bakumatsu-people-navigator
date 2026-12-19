@@ -161,6 +161,10 @@ test('unknown targets and scenes beyond the limit cannot fall back to unfiltered
 
 test('recheck prose against the reading boundary before displaying an edited summary', () => {
   const checked = {
+    'commercial-treaty-1858': '9400969dc639b0cf92befe41d1b8c9bca8e79b7b857149734c9c89b386392a67',
+    'satsuma-britain-1863': 'b996c5c8265040b6f794fb0fe1e170093a214bd8bad5c5a566dcc3a719398e2d',
+    'friendship-treaty-1854': 'ffb46f722160030247253887e7a920387b899f72397760750872376674fa6ca5',
+    'namamugi-1862': '09cec44ab288fe175ebcc8338edd334b70cb2129a32f2c399fa9e499fc91afbe',
     'harris-arrival-1856': 'e3b5362f28a42c2debfbcd9f0c2e10c0365e2595f41f3259803ec01044b0555d',
     'harris-audience-1857': 'dd04000c9c3cebf0721d85777fbb6a1e48d27a21614b3add76edeb1b5974594d',
     'ansei-purge': 'd7bb7064ff1dfc8929d38e9fca00437439166f9dde202a5f0092790ae73556cd',
@@ -175,6 +179,8 @@ test('recheck prose against the reading boundary before displaying an edited sum
   const scope = reading.extract({ sceneId: kinmon, limitId: '1868-tohoku', mode: 'history' });
   assert.deepEqual(Object.fromEntries(scope.incidents.filter(i => i.summary).map(i =>
     [i.id, createHash('sha256').update(i.summary).digest('hex')])), checked);
+  assert.doesNotMatch(JSON.stringify(at('1854-treaty').incidents), /1858年の自由貿易|mofa_treaty_1858/);
+  assert.doesNotMatch(JSON.stringify(at('1862-bunkyu')), /外交要求に発展/);
   assert.doesNotMatch(JSON.stringify(at('1863-joi')), /11月の賠償合意/);
   assert.doesNotMatch(JSON.stringify(at(kinmon)), /恭順後の藩政転換/);
   assert.doesNotMatch(JSON.stringify(at('1867-taisei')), /王政復古の政変|辞官・納地処分/);

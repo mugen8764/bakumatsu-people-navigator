@@ -135,44 +135,6 @@
       .map(({ rank, ...result }) => result));
   }
 
-  // A query can move the reader to another scene within the limit. An empty
-  // query lists the chosen scope. Never supplement it with unscoped aliases.
-  function searchReading(reading, query, { sceneId, limitId, mode = 'current' }) {
-    const needle = normalise(query);
-    const scope = needle && mode === 'current' ? 'history' : mode;
-    const { people, factions, incidents } = reading.extract({ sceneId, limitId, mode: scope });
-    const matches = new Map();
-    function add(kind, item, title, readings = [], role = null) {
-      const names = [title, ...readings].map(normalise);
-      let rank;
-      if (!needle || names.includes(needle)) rank = 0;
-      else if (names.some(name => name.includes(needle))) rank = 1;
-      else if (normalise(role).includes(needle)) rank = 2;
-      else return;
-      const key = `${kind}:${item.id}`;
-      const previous = matches.get(key);
-      if (previous && (previous.rank < rank || (previous.rank === rank && previous.sceneId === sceneId))) return;
-      matches.set(key, { kind, id: item.id, sceneId: item.sceneId, title, role, rank });
-    }
-    for (const person of people) add('person', person, person.display, person.readings, person.role);
-    for (const faction of factions) add(faction.kind, faction, faction.name);
-    for (const incident of incidents) {
-      add('incident', incident, incident.title);
-      if (!needle) continue;
-      // An incident-only alias belongs to that record, not to the parent office.
-      for (const p of incident.participants) {
-        if (people.some(item => item.id === p.personId && item.sceneId === incident.sceneId
-          && item.display === p.displayName)) continue;
-        if (normalise(p.displayName).includes(needle)) {
-          add('incident', incident, incident.title, [p.displayName], p.displayName);
-        }
-      }
-    }
-    return [...matches.values()].sort((a, b) => a.rank - b.rank
-      || Number(b.sceneId === sceneId) - Number(a.sceneId === sceneId))
-      .map(({ rank, ...result }) => result);
-  }
-
   function createSearchController(context) {
     const { $, $$, actions, data, state } = context;
     let activeIndex = -1;
@@ -300,5 +262,5 @@
     return { clearStatus, close, handleIME, handleKeydown, render };
   }
 
-  return { createSearchController, escapeHtml, highlightMatch, normalise, searchAll, searchReading };
+  return { createSearchController, escapeHtml, highlightMatch, normalise, searchAll };
 }));

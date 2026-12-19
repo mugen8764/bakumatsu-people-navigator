@@ -26,13 +26,13 @@
     };
 
     function render(state, view, perPage) {
-      const { scene, center, people, factions, incidents, origin } = view;
-      const incidentDate = edge => data.incidents[edge.incidentId]?.date;
+      const { scene, center, people, factions, incidents, origin, focusIncident } = view;
+      const incidentDate = edge => edge.incident?.date;
       // Keep the scene label for multi-year spans. A single dated incident can predate it.
       const startYear = date => date?.match(/^(\d{4})年(?!.*\d{4}年)/)?.[1];
       const otherYear = date => startYear(date) && Number(startYear(date)) !== scene.year;
-      function go(node) {
-        const via = center.kind === 'incident' && node.kind === 'person' ? ` data-via="${esc(center.id)}"` : '';
+      function go(node, incidentId) {
+        const via = incidentId && node.kind === 'person' ? ` data-via="${esc(incidentId)}"` : '';
         return `data-go="${esc(node.kind)}" data-id="${esc(node.id)}" data-when="${esc(node.sceneId)}"${via}`;
       }
       const restricted = state.limitId !== data.scenes.at(-1).id;
@@ -79,6 +79,15 @@
 
       function incidentLink(i) {
         return `<button class="link-row" ${go({ ...i, kind: 'incident' })}>${otherYear(i.date) ? esc(startYear(i.date)) + '年　' : ''}${esc(i.title)}<span aria-hidden="true">›</span></button>`;
+      }
+
+      function incidentPath() {
+        if (!view.path || view.path.length < 2) return '';
+        return `<section class="incident-path"><h3>前後の事件</h3><ol>${view.path.map(i => {
+          const label = esc(i.date.match(/^\d{4}年/)?.[0] || i.date) + '　' + esc(i.title);
+          return i.id === center.id ? `<li aria-current="step">${label}</li>`
+            : `<li><button class="link-row" data-path ${go(i)}>${label}<span aria-hidden="true">›</span></button></li>`;
+        }).join('')}</ol></section>`;
       }
 
       const choice = (value, label, selected) => `<option value="${esc(value)}"${value === selected ? ' selected' : ''}>${esc(label)}</option>`;
@@ -152,7 +161,7 @@
       const empty = guide.length ? '' : `<div class="empty">該当する記録はありません。${state.filter !== 'all' ? '<button data-reset>絞り込みを解除</button>' : ''}</div>`;
       const selected = view.edges[state.edge];
       const edgeAction = (e, index) => `data-edge="${index}" aria-label="${esc(e.target.title + '・' + e.label)}の根拠"`;
-      const nodeAction = e => go(e.target) + (e.involvement ? ` aria-label="${esc(e.target.title)}（${esc(e.label)}）を中心に"` : '');
+      const nodeAction = e => go(e.target, e.incidentId) + (e.involvement ? ` aria-label="${esc(e.target.title)}（${esc(e.label)}）を中心に"` : '');
       const edgeButton = e => `<button class="edge ${esc(tone(e))}" ${edgeAction(e, e.index)}
         aria-pressed="${e.index === state.edge}">${esc(e.label)}<small>${esc(startYear(incidentDate(e)) || scenes.get(e.sceneId).year)}年</small></button>`;
       const nodeButton = e => `<button class="node" ${nodeAction(e)}><span class="seal">${seal(e.target)}</span><strong>${esc(e.target.title)}</strong></button>`;
@@ -189,13 +198,13 @@
 
       function edgeDetail(e) {
         const date = e.startId ? stamp(e.startId) + (e.endId === e.startId ? '' : ' 〜 ' + (e.endId ? stamp(e.endId) : '閲覧上限までの記録')) : stamp(e.sceneId);
-        const incident = e.incidentId && data.incidents[e.incidentId];
+        const incident = e.incident;
         return `<button class="text" data-center>‹ ${esc(center.title)}の詳細へ</button>
           <div class="detail-body">${e.involvement ? roleLabel(e) : tag(categories[e.category])}<h2>${esc(e.detail)}</h2>
           <p>${relation(e.from,e.to,e.direction)}</p>
           ${e.involvement === 'context' ? contextNote : ''}
           ${incident ? `<small>${esc(incident.date)}</small><p>${esc(incident.title)}</p>` : `<small>${date}</small>`}
-          ${evidence(e.evidence, e.involvement ? '事件との関係の出典' : '出典を見る')}<button class="primary" ${go(e.target)}>${esc(e.target.title)}を中心に</button></div>`;
+          ${evidence(e.evidence, e.involvement ? '事件との関係の出典' : '出典を見る')}<button class="primary" ${go(e.target, e.incidentId)}>${esc(e.target.title)}を中心に</button></div>`;
       }
 
       function detail() {
@@ -203,7 +212,6 @@
         const group = factions.find(f => f.id === center.factionId);
         const name = id => event.participants.find(p => p.personId === id).displayName;
         const peers = view.edges.filter(e => e.category === 'period' && e.sceneId === scene.id);
-        const focusIncident = view.guide.find(i => i.sceneId === scene.id && i.summary && !otherYear(i.date));
         const relevant = center.kind === 'person' ? incidents.filter(i => i.participants.some(p => p.personId === center.id)) : [];
         const ties = event ? event.relations.map(r => `<article><b>${relation(name(r.aPersonId),name(r.bPersonId),r.direction)}</b>
           <p>${esc(r.label)}</p>${evidence(r.evidence, '関係の出典')}</article>`).join('') : '';
@@ -217,6 +225,8 @@
           ${group ? `<p>${group.kind === 'field' ? '活動分野' : '所属'}　${esc(group.name)}</p>` : ''}
           ${center.role ? `<p>${esc(center.role)}</p>` : ''}
           ${center.summary ? `<p>${esc(center.summary)}</p>` : ''}
+          ${incidentPath()}
+          ${center.turningPoint ? `<h3>この時点の転換点</h3><p>${esc(center.turningPoint)}</p>` : ''}
           ${focusIncident ?
             `<h3>この時点の転換点</h3><p>${esc(focusIncident.summary)}</p>
             <button class="primary" ${go(focusIncident)}>${esc(focusIncident.title)}を開く　›</button>${evidence(focusIncident.evidence, '事件の出典')}` : ''}

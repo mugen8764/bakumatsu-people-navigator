@@ -5,7 +5,7 @@ const { join } = require('node:path');
 const { createHash } = require('node:crypto');
 const { createDomain } = require('../../src/domain.js');
 const { createReading } = require('../../src/reading.js');
-const { searchReading } = require('../../src/search.js');
+const { searchReading } = require('../../src/atlas-search.js');
 const data = require('../../data.json');
 const domain = createDomain(data);
 const reading = createReading(data, require('../../schema/v2/id-mappings.json').factions);
@@ -86,8 +86,19 @@ test('the Satsuma mission is separate from the main event and from procurement',
   assert.ok(!data.events[data.scenes[index].event].people.includes(id));
   assert.deepEqual(domain.incidentHistoryFor(id).map(x => x.incident.id), ['satsuma-mission-1865']);
   assert.equal(domain.relationsFor(id, index).length, 0);
-  const available = limitId => reading.extract({ sceneId: '1865-choshu', limitId }).incidents.map(i => i.id);
-  assert.ok(!available('1865-choshu').includes('kameyama-shachu-procurement'));
-  assert.ok(available('1866-satcho').includes('kameyama-shachu-procurement'));
-  assert.match(data.incidents['kameyama-shachu-procurement'].summary, /薩摩藩.*支援.*結成.*近藤長次郎.*長州藩/);
+});
+
+test('the Kameyama founding is readable before the procurement record and its later endpoint', () => {
+  const id = 'kameyama-shachu-procurement';
+  const available = limitId => reading.extract({ sceneId: '1865-choshu', limitId }).incidents.find(i => i.id === id);
+  const founding = available('1865-choshu');
+  assert.equal(founding.title, '亀山社中の結成');
+  assert.equal(founding.date, '1865年');
+  assert.match(founding.summary, /薩摩藩.*支援.*結成/);
+  assert.doesNotMatch(JSON.stringify(founding), /1866|死去|近藤長次郎|調達|小銃/);
+  assert.deepEqual(founding.participants.map(p => p.personId), ['ryoma']);
+  assert.deepEqual(founding.relations, []);
+  assert.deepEqual(founding.evidence.sourceIds, ['nagasaki_shachu_kaientai', 'ndl_kameyama_trade']);
+  assert.match(available('1866-satcho').summary, /薩摩藩.*支援.*結成.*近藤長次郎.*長州藩/);
+  assert.deepEqual(available('1866-satcho').date, data.incidents[id].date);
 });

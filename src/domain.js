@@ -5,6 +5,12 @@
 }(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   'use strict';
 
+  const eventPaths = [
+    ['長州征討の前後をたどる', ['first-choshu-expedition', 'choshu_reform', 'satcho-agreement', 'second-choshu-war']],
+    ['薩摩藩と英国の関係をたどる', ['namamugi-1862', 'satsuma-britain-1863', 'satsuma-mission-1865']],
+    ['和親から通商までをたどる', ['friendship-treaty-1854', 'harris-arrival-1856', 'harris-audience-1857', 'commercial-treaty-1858']]
+  ];
+
   function readingKanasFor(person, displayName) {
     if (!person || !displayName) return [];
     if (displayName === person.name) return person.kana ? [person.kana] : [];
@@ -255,6 +261,7 @@
       activeRelations,
       eventPeerGroupsFor,
       eventPeersFor,
+      eventPaths,
       eventScene,
       factionAt,
       getPerson,

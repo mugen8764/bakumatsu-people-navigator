@@ -5,9 +5,25 @@
 }(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   'use strict';
 
+  // Editorial selections backed by the incident summaries. Sharing a scene
+  // (or being listed in its guide) does not establish involvement.
+  const turningPoints = new Map([
+    ['friendship-treaty-1854', ['bakufu']],
+    ['commercial-treaty-1858', ['bakufu', 'imperial-court']],
+    ['namamugi-1862', ['satsuma']],
+    ['satsuma-britain-1863', ['satsuma']],
+    ['august18-coup', ['choshu', 'satsuma', 'aizu']],
+    ['ikedaya', ['shinsengumi']],
+    ['kinmon-conflict', ['choshu', 'satsuma', 'aizu']],
+    ['satsuma-mission-1865', ['satsuma']],
+    ['satcho-agreement', ['choshu', 'satsuma']],
+    ['edo-castle-surrender', ['former-bakufu', 'new-government']]
+  ]);
+
   const personNode = ({ id, sceneId, display: title, factionId, role, evidence }) =>
     ({ kind: 'person', id, sceneId, title, factionId, role, evidence });
-  const factionNode = ({ kind, id, sceneId, name: title, evidence }) => ({ kind, id, sceneId, title, evidence });
+  const factionNode = ({ kind, id, sceneId, name: title, evidence, turningPoint }) =>
+    ({ kind, id, sceneId, title, evidence, turningPoint });
   const incidentNode = ({ id, sceneId, title, date, summary, evidence }) =>
     ({ kind: 'incident', id, sceneId, title, date, summary, evidence });
   const participantNode = (p, sceneId) => ({
@@ -19,7 +35,7 @@
     return {
       target, category: p.involvement === 'context' ? 'context' : 'role',
       label, detail: p.role || label, involvement: p.involvement, side: p.side,
-      sceneId: incident.sceneId, incidentId: incident.id, evidence: p.evidence,
+      sceneId: incident.sceneId, incidentId: incident.id, incident: incidentNode(incident), evidence: p.evidence,
       from: p.displayName, to: incident.title
     };
   }
@@ -39,7 +55,7 @@
         edges.push({
           target: participantNode(a === self ? b : a, incident.sceneId),
           category: 'tie', label: '事件内', detail: r.label, sceneId: incident.sceneId,
-          incidentId: incident.id, evidence: r.evidence, direction: r.direction,
+          incidentId: incident.id, incident: incidentNode(incident), evidence: r.evidence, direction: r.direction,
           from: a.displayName, to: b.displayName
         });
       }
@@ -65,6 +81,7 @@
       if (kind === 'incident') {
         const incident = incidents.find(item => item.id === id);
         result.edges = incident.participants.map(p => roleEdge(incident, p, participantNode(p, sceneId)));
+        result.path = reading.incidentPath(id, history.incidents).map(incidentNode);
         return result;
       }
 
@@ -118,6 +135,9 @@
         // Re-resolve the participant in the permitted projection, never a person-to-person tie.
         result.origin = incidentEdges.find(e => current(e) && e.involvement && e.incidentId === via) || null;
       } else if (kind === 'faction') {
+        const focus = incidents.find(i => turningPoints.get(i.id)?.includes(id)
+          && i.summary && i.evidence.reviewStatus === 'verified');
+        result.focusIncident = focus ? incidentNode(focus) : null;
         // The parent scene is an index, not evidence of participation in its incidents.
         const parent = i => history.scenes[order.get(i.sceneId)];
         const named = i => parent(i).title.includes(i.title);

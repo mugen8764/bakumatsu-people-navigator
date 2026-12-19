@@ -3,7 +3,7 @@ const test = require('node:test');
 const data = require('../../data.json');
 const { factions } = require('../../schema/v2/id-mappings.json');
 const { createReading } = require('../../src/reading.js');
-const { searchReading } = require('../../src/search.js');
+const { searchReading } = require('../../src/atlas-search.js');
 
 const reading = createReading(data, factions);
 const kinmon = '1864-kinmon';
@@ -25,6 +25,42 @@ test('A3: search uses the names and readings in the matching scene, without merg
   }
   const later = search('木戸準一郎', { limitId: satcho });
   assert.deepEqual(later.map(item => [item.id, item.title, item.sceneId]), [['kido', '木戸準一郎', satcho]]);
+});
+
+test('the full timeline finds each person by registered name and reading', () => {
+  const limitId = data.scenes.at(-1).id;
+  for (const { id, name, kana } of data.people) {
+    for (const query of [name, kana]) {
+      const found = search(query, { sceneId: limitId, limitId });
+      assert.equal(found.filter(item => item.kind === 'person' && item.id === id).length, 1, query);
+    }
+  }
+  assert.equal(search('人斬り以蔵', { limitId })[0].title, '岡田以蔵');
+});
+
+test('approved search names find the person under the name used at the selected scene', () => {
+  for (const [sceneId, id, display, queries] of [
+    ['1858-ansei', 'harris', 'ハリス', ['タウンゼント・ハリス', 'はりす']],
+    ['1865-choshu', 'godai-tomoatsu', '五代才助', ['五代友厚', 'ごだい', '五代才助']],
+    ['1868-edo', 'kazunomiya', '静寛院宮', ['和宮', '静寛院宮']]
+  ]) {
+    for (const query of queries) {
+      const [first] = search(query, { sceneId, limitId: sceneId });
+      assert.deepEqual([first.kind, first.id, first.title, first.sceneId], ['person', id, display, sceneId], query);
+    }
+  }
+  assert.deepEqual(search('五代友厚'), []);
+  assert.deepEqual(search('はりす', { sceneId: '1854-treaty', limitId: '1854-treaty' }), []);
+  assert.equal(search('和宮')[0].title, '和宮');
+});
+
+test('incident suggestions use the visible event date, including dates shortened by the limit', () => {
+  const incidents = search('ハリス').filter(item => item.kind === 'incident');
+  assert.deepEqual(incidents.map(item => item.date.slice(0, 5)), ['1856年', '1857年', '1858年']);
+  assert.ok(incidents.every(item => item.sceneId === '1858-ansei'));
+  const shachu = limitId => search('亀山社中', { limitId }).find(item => item.id === 'kameyama-shachu-procurement');
+  assert.equal(shachu('1865-choshu').date, '1865年');
+  assert.match(shachu(satcho).date, /1866年/);
 });
 
 test('A7: moving the limit back removes later names, roles, events and search-only aliases', () => {
@@ -56,8 +92,8 @@ test('the list preserves kinds, prefers the selected scene and deduplicates with
 });
 
 test('only the projected role is searchable, never unreviewed narrative fields', () => {
-  const person = { id: 'example', sceneId: kinmon, display: '人物', role: '京都守護職', stance: '後に就任' };
-  const fixture = { extract: () => ({ people: [person], factions: [], incidents: [] }) };
+  const person = { id: 'example', sceneId: kinmon, display: '人物', readings: [], role: '京都守護職', stance: '後に就任' };
+  const fixture = { extract: () => ({ people: [person], factions: [], incidents: [] }), searchTerms: () => [] };
   const find = query => searchReading(fixture, query, { sceneId: kinmon, limitId: kinmon });
   assert.equal(find('守護職')[0].role, '京都守護職');
   assert.deepEqual(find('後に就任'), []);

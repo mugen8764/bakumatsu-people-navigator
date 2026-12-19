@@ -52,7 +52,24 @@ test('the mission appears in the Satsuma guide without adding the clan to the ma
   const view = resolve('faction', 'satsuma', { sceneId: '1865-choshu', limitId: '1865-choshu' });
   assert.ok(!view.scene.factionIds.includes('satsuma'));
   assert.deepEqual(view.guide.map(i => i.id), ['satsuma-mission-1865']);
+  assert.equal(view.focusIncident.id, 'satsuma-mission-1865');
   assert.ok(!view.edges.some(e => e.target.kind === 'incident'));
+});
+
+test('turning points keep their own evidence and never fall back to the first guide item', () => {
+  const sceneId = '1865-choshu';
+  const reform = data.factionStates[sceneId]['長州藩'];
+  for (const limitId of [sceneId, '1869-hakodate']) {
+    const view = resolve('faction', 'choshu', { sceneId, limitId, mode: 'history' });
+    assert.equal(view.focusIncident, null);
+    assert.equal(view.center.turningPoint, reform.goal);
+    assert.deepEqual(view.center.evidence, reform.evidence);
+  }
+  const bakufu = resolve('faction', 'bakufu');
+  assert.ok(bakufu.guide.length);
+  assert.equal(bakufu.focusIncident, null);
+  assert.equal(bakufu.center.turningPoint, null);
+  assert.equal(resolve('faction', 'shinsengumi').focusIncident.id, 'ikedaya');
 });
 
 test('the origin identifies the specific incident role even with the same office and several incident ties', () => {

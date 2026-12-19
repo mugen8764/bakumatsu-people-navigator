@@ -6,7 +6,8 @@
   // scroll back to the outgoing detail after popstate has revealed the chart.
   history.scrollRestoration = 'manual';
   const data = window.BM_DATA;
-  const { escapeHtml: esc, searchReading } = window.BM_SEARCH;
+  const { escapeHtml: esc } = window.BM_SEARCH;
+  const { searchReading } = window.BM_ATLAS_SEARCH;
   const { createRenderer, kindLabel } = window.BM_ATLAS_RENDERER;
   const table = document.documentElement.dataset.factions;
   const ids = table ? JSON.parse(table) : (await (await fetch('schema/v2/id-mappings.json')).json()).factions;
@@ -86,16 +87,16 @@
     closeResults();
     query.value = '';
     if ('sceneId' in patch || 'mode' in patch) patch.expanded = false;
-    if (patch.sceneId && patch.sceneId !== state.sceneId) patch.via = null;
+    if (patch.sceneId && patch.sceneId !== state.sceneId && !('via' in patch)) patch.via = null;
     state = { ...state, edge: -1, page: 0, ...patch, depth: state.depth + (replace ? 0 : 1) };
     render(focus);
     save(replace ? 'replaceState' : 'pushState');
   }
 
   function select(node) {
-    // Only participant buttons carry an incident. Search always starts a fresh visit.
+    // Participants and incident-specific ties carry context, ordinary searches do not.
     change({ kind: node.go, id: node.id, sceneId: node.when, filter: 'all', via: node.via || null,
-      view: state.view === 'compare' ? 'graph' : state.view }, node.via ? '#detail' : '#center');
+      view: state.view === 'compare' ? 'graph' : state.view }, node.via || 'path' in node ? '#detail' : '#center');
   }
 
   function setLimit(limitId) {
@@ -107,7 +108,7 @@
   function search() {
     const matches = searchReading(reading, query.value, state);
     results.innerHTML = matches.map(m => `<button data-go="${m.kind}" data-id="${esc(m.id)}" data-when="${esc(m.sceneId)}">
-      <b>${esc(m.title)}</b><small>${kindLabel[m.kind]} ・ ${m.kind === 'incident' ? esc(data.incidents[m.id].date) : scenes[index(m.sceneId)].year + '年'} ${esc(m.role)}</small></button>`).join('')
+      <b>${esc(m.title)}</b><small>${kindLabel[m.kind]} ・ ${m.kind === 'incident' ? esc(m.date) : scenes[index(m.sceneId)].year + '年'} ${esc(m.role)}</small></button>`).join('')
       || '<p>閲覧上限までの記録に一致する項目がありません。</p>';
     results.hidden = false;
     results.scrollTop = 0;
