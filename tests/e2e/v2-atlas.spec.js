@@ -34,6 +34,14 @@ async function checkSources(page, heading, sourceIds) {
   expect(await links.evaluateAll(items => items.map(a => a.getAttribute('href')))).toEqual(sourceIds.map(id => sources[id].url));
 }
 
+async function checkIncidentReturn(page, view) {
+  await expect(page.locator('#detail h2')).toHaveText('禁門の変');
+  const target = page.locator(view === 'list' ? '#list h2' : '#center');
+  await expect(target).toHaveText(view === 'list' ? '禁門の変の関係' : '禁門の変');
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport({ ratio: 1 });
+}
+
 test('the faction guide is separate from every page of relations and exposes all four events and their own sources', async ({ page }) => {
   await openAtlas(page);
   const guide = page.getByRole('region', { name: /同じ時期の事件/ });
@@ -48,8 +56,11 @@ test('the faction guide is separate from every page of relations and exposes all
   await page.locator('#moreEvents').press('Enter');
   await eventButton(page, 'ikedaya').press('Enter');
   await expect(page.locator('#center')).toHaveText('池田屋事件');
-  await expect(page.locator('#detail')).toContainText('近藤勇現場');
-  await expect(page.locator('#detail')).toContainText('松平容保背景');
+  const detail = page.locator('#detail');
+  for (const [name, role] of [['近藤勇', '現場'], ['松平容保', '背景']]) {
+    await expect(detail.getByRole('button', { name: name + '（' + role + '）を中心に' })).toHaveText(name);
+    await expect(detail.getByRole('button', { name: name + '・' + role + 'の根拠' })).toHaveText(role);
+  }
   await page.goBack();
   await expect(eventButton(page, 'ikedaya')).toBeVisible();
   await page.locator('#listTab').click();
@@ -65,9 +76,11 @@ test('the faction guide is separate from every page of relations and exposes all
     for (const id of guideIds) {
       await eventButton(page, id).press('Enter');
       await expect(page.locator('#detail h2')).toHaveText(incidents[id].title);
+      await expect(page.locator('.scene-title')).not.toContainText(/主要人物|近藤勇|土方歳三|松平容保/);
       await checkSources(page, '事件の出典', incidents[id].evidence.sourceIds);
       await page.goBack();
       await expect(guide).toBeVisible();
+      await expect(page.locator('.scene-title')).toContainText(/同時期の主要人物.*近藤勇/);
     }
   }
   await page.locator('#mode').selectOption('history');
@@ -105,13 +118,43 @@ for (const view of ['graph', 'list']) {
     await checkSources(page, '事件との関係の出典', ['kyoto_kido_1862']);
     await checkSources(page, '人物の動向の出典', ['kyoto_kido_1862']);
     await page.locator('#back').press('Enter');
-    await expect(detail.locator('h2')).toHaveText('禁門の変');
+    await checkIncidentReturn(page, view);
     await page.locator('#back').press('Enter');
     await expect(detail.locator('h2')).toHaveText('薩摩藩');
     await expect(page.locator('#scene')).toHaveValue(kinmon);
     await expect(page.locator('#filter')).toHaveValue('incident');
     await expect(page.locator('#' + view + 'Tab')).toHaveAttribute('aria-pressed', 'true');
     await expect(eventButton(page, 'kinmon-conflict')).toBeVisible();
+  });
+
+  test(`atlas: ${view} incident detail separates names and roles and returns in view on mobile`, crossBrowser, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openAtlas(page);
+    if (view === 'list') await page.locator('#listTab').click();
+    await page.locator('#filter').selectOption('incident');
+    await eventButton(page, 'kinmon-conflict').click();
+    const detail = page.locator('#detail');
+    const name = detail.getByRole('button', { name: '桂小五郎（背景）を中心に' });
+    const role = detail.getByRole('button', { name: '桂小五郎・背景の根拠' });
+    await expect(name).toHaveText('桂小五郎');
+    await name.press('Tab');
+    await expect(role).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(detail.locator('h2')).toHaveText('進発への慎重論');
+    await checkSources(page, '事件との関係の出典', ['kyoto_kido_1862']);
+    await page.goBack();
+    await checkIncidentReturn(page, view);
+    await name.click();
+    await expect(detail.locator('h2')).toHaveText('桂小五郎');
+    await expect(detail.locator('.origin')).toContainText(/禁門の変.*背景.*進発への慎重論/s);
+    await checkSources(page, '事件との関係の出典', ['kyoto_kido_1862']);
+    await checkSources(page, '人物の動向の出典', ['kyoto_kido_1862']);
+    await page.goBack();
+    await checkIncidentReturn(page, view);
+    await page.goBack();
+    await expect(detail.locator('h2')).toHaveText('薩摩藩');
+    await expect(page.locator('#filter')).toHaveValue('incident');
+    await expect(eventButton(page, 'kinmon-conflict')).toBeInViewport();
   });
 }
 
@@ -228,6 +271,7 @@ async function checkKinmon(page, width) {
     patterns.push(pattern);
   }
   expect(new Set(patterns).size).toBe(3);
+  if (width === 320 || width === 1280) await checkAccessibility(page);
   await page.locator('#network [data-id=kido]').press('Enter');
   await checkLayout(page, width);
   await expect(page.locator('#detail .origin')).toContainText('進発への慎重論');
@@ -249,7 +293,7 @@ for (const width of [320, 390, 768, 1280]) {
       await expect(eventButton(page, 'kinmon-conflict')).toBeInViewport({ ratio: 1 });
       await checkKinmon(page, width);
       await page.goBack();
-      await expect(page.locator('#center')).toHaveText('禁門の変');
+      await checkIncidentReturn(page, 'graph');
       await page.goBack();
       await expect(page.locator('#center')).toContainText('薩摩藩');
       for (const view of ['network', 'list']) {
@@ -276,7 +320,7 @@ test('A8: 1280×900 reflows to the CSS viewport at 200% zoom', async ({ page }) 
   await checkLayout(page, 640);
   await checkKinmon(page, 640);
   await page.goBack();
-  await expect(page.locator('#center')).toHaveText('禁門の変');
+  await checkIncidentReturn(page, 'graph');
   await page.goBack();
   await expect(page.locator('#center')).toContainText('薩摩藩');
   await page.locator('#listTab').press('Enter');

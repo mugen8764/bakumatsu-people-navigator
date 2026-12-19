@@ -2,6 +2,9 @@
   'use strict';
 
   const $ = selector => document.querySelector(selector);
+  // This preview restores focus and scroll together. Native restoration would
+  // scroll back to the outgoing detail after popstate has revealed the chart.
+  history.scrollRestoration = 'manual';
   const data = window.BM_DATA;
   const { escapeHtml: esc, searchReading } = window.BM_SEARCH;
   const { createRenderer, kindLabel } = window.BM_ATLAS_RENDERER;
