@@ -444,6 +444,20 @@
         "reviewStatus": "verified",
         "note": "公式観光地図の墓所の概略座標。新保の降伏現場とは異なる。"
       }
+    },
+    {
+      "id": "hashima",
+      "name": "羽島",
+      "longitude": 130.2038455,
+      "latitude": 31.7556124,
+      "note": "薩摩藩の留学生と視察員が英国に向けて船に乗った港。地図は渡欧の記念地を示す。",
+      "evidence": {
+        "sourceIds": [
+          "kagoshima_hashima_departure",
+          "kagoshima_uk_mission"
+        ],
+        "reviewStatus": "verified"
+      }
     }
   ]
 }

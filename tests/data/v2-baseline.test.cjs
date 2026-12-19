@@ -5,7 +5,7 @@ const { createDomain } = require('../../src/domain.js');
 const { assertSceneRelations } = require('../support/v2-baseline.cjs');
 const baseline = require('../fixtures/v2-baseline.json');
 
-test('M0 catalog matches the v1.0.141 inventory', () => {
+test('M0 v1.0.141 inventory plus reviewed M3 changes', () => {
   const incidents = Object.values(data.incidents);
   const participants = incidents.flatMap(item => item.participants);
   const factions = Object.values(data.factions);
@@ -25,13 +25,13 @@ test('M0 catalog matches the v1.0.141 inventory', () => {
     portraits: data.people.filter(item => item.portrait).length,
     sources: Object.keys(data.sources).length
   }, {
-    people: 112, factions: 16, fields: 4, scenes: 16, incidents: 40,
-    peopleTies: 127, factionTies: 18, incidentTies: 81,
-    participants: 182, onsite: 75, decision: 61, context: 46, portraits: 52, sources: 451
+    people: 112 + 1, factions: 16, fields: 4, scenes: 16, incidents: 40 + 3,
+    peopleTies: 127, factionTies: 18, incidentTies: 81 + 1,
+    participants: 182 + 6, onsite: 75 + 4, decision: 61, context: 46 + 2, portraits: 52, sources: 451 + 7
   });
 });
 
-test('M0 preserves the exact period and incident relations at every scene', () => {
+test('M0 plus the reviewed M3 changes matches the exact period and incident relations at every scene', () => {
   const domain = createDomain(data);
   assert.deepEqual(data.scenes.map(scene => scene.id), Object.keys(baseline.scenes));
   for (const [index, scene] of data.scenes.entries()) {
