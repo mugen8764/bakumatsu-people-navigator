@@ -57,7 +57,7 @@
   const factionsRenderer = window.BM_RENDER_FACTIONS.createFactionsRenderer(context);
   const relationsRenderer = window.BM_RENDER_RELATIONS.createRelationsRenderer(context);
   const eventsRenderer = window.BM_RENDER_EVENTS.createEventsRenderer(context);
-  const mapRenderer = window.BM_MAP_VIEW.createMapRenderer(context, window.BM_MAP);
+  const mapRenderer = window.BM_MAP_VIEW.createMapRenderer(context);
   const searchController = window.BM_SEARCH.createSearchController(context);
 
   function scene() {
@@ -346,7 +346,6 @@
   window.addEventListener('popstate', syncRouteFromLocation);
 
   renderAll();
-  mapRenderer.init();
   requestAnimationFrame(() => document.documentElement.classList.remove('app-loading'));
   }
 })();

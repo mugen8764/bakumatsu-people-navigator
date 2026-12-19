@@ -14,15 +14,20 @@
       context: '前段の事件、別地点の動き、後続の展開などを示します。現場参加を示すものではありません。'
     };
 
-    const choshuEventPath = ['first-choshu-expedition', 'choshu_reform', 'satcho-agreement', 'second-choshu-war'];
+    const paths = [
+      ['長州征討の前後をたどる', ['first-choshu-expedition', 'choshu_reform', 'satcho-agreement', 'second-choshu-war']],
+      ['薩摩藩と英国の関係をたどる', ['namamugi-1862', 'satsuma-britain-1863', 'satsuma-mission-1865']],
+      ['和親から通商までをたどる', ['friendship-treaty-1854', 'harris-arrival-1856', 'harris-audience-1857', 'commercial-treaty-1858']]
+    ];
 
     function relatedEventPath(currentId) {
-      if (!choshuEventPath.includes(currentId)) return '';
-      return `<nav class="related-event-path" aria-label="長州征討の前後をたどる"><span class="eyebrow">前後の事件・時点</span><ol>${choshuEventPath.map(id => {
+      const [title, ids] = paths.find(([, items]) => items.includes(currentId)) || [];
+      if (!ids) return '';
+      return `<nav class="related-event-path" aria-label="${title}"><span class="eyebrow">前後の事件・時点</span><ol>${ids.map(id => {
         const incident = domain.getIncident(id);
         const item = incident || data.events[id];
         const sceneIndex = incident ? domain.sceneById.get(incident.sceneId).index : domain.eventScene.get(id);
-        const year = data.scenes[sceneIndex].year;
+        const year = incident?.date.match(/^\d{4}/)?.[0] || data.scenes[sceneIndex].year;
         const label = `${year}年 ${item.title}`;
         return `<li>${id === currentId
           ? `<span aria-current="step">${esc(label)}<small>現在地</small></span>`

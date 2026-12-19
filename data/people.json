@@ -4665,6 +4665,31 @@
         "reviewStatus": "needs_review",
         "note": "姉弟関係と書簡の宛先を京都国立博物館の解説で確認。高知県立坂本龍馬記念館の所蔵書簡紹介は明治12年の乙女の容体と8月31日の死去を記すため、没年1879年のみ反映した。生年・婚姻・改名時期は確認中。年齢差だけから生年を逆算せず、書簡・家系図・墓碑などの該当箇所で年月を確認できた場合に再校正する。収録期間を生涯の活動期間としない。"
       }
+    },
+    {
+      "id": "godai-tomoatsu",
+      "name": "五代友厚",
+      "kana": "ごだい ともあつ",
+      "aliases": [
+        "五代才助"
+      ],
+      "lifespan": "1835–1885",
+      "defaultFactionId": "satsuma",
+      "activeStartSceneId": "1865-choshu",
+      "activeEndSceneId": "1865-choshu",
+      "oneLine": "薩摩藩に海外留学を提案し、自らも視察員として英国に渡った。",
+      "placeIds": [
+        "hashima"
+      ],
+      "eventIds": [],
+      "evidence": {
+        "sourceIds": [
+          "ndl_godai_profile",
+          "ichikikushikino_mission_roster",
+          "kagoshima_uk_mission"
+        ],
+        "reviewStatus": "verified"
+      }
     }
   ]
 }

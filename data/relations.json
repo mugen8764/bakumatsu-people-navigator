@@ -55,21 +55,22 @@
       }
     },
     {
-      "id": "person-relation-perry-sho-in-1853-blackships-conflict",
+      "id": "person-relation-perry-sho-in-1854-treaty-conflict",
       "aPersonId": "perry",
       "bPersonId": "sho-in",
-      "startSceneId": "1853-blackships",
+      "startSceneId": "1854-treaty",
       "endSceneId": "1854-treaty",
       "typeId": "conflict",
-      "label": "密航希望を拒否",
-      "text": "松陰はペリー艦隊での渡航を求めたが受け入れられなかった。",
+      "label": "艦隊への渡航願を拒否",
+      "text": "1854年、松陰は下田でペリー艦隊に海外への渡航を願ったが、申し出は受け入れられなかった。",
       "evidence": {
         "sourceIds": [
           "hagi_shoin_timeline",
-          "ndl_portrait_shoin_detail"
+          "ndl_portrait_shoin_detail",
+          "ndl_history_shoin"
         ],
         "reviewStatus": "verified",
-        "note": "萩市と国立国会図書館の人物解説で、1854年に吉田松陰が下田でペリー艦隊への乗船・海外渡航を試み、拒否されたことを確認。"
+        "note": "1853年は黒船の目撃。渡航願は再来航時。本人同士の面談は示さない。"
       }
     },
     {

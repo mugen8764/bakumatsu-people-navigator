@@ -126,9 +126,12 @@
       return canonicalNameAppearsLater ? person.name : null;
     }
 
+    function relationInRange(relation, first, last = first) {
+      return relation.start <= last && relation.end >= first;
+    }
+
     function activeRelations(sceneIndex, relationType = 'all') {
-      return data.relations.filter(relation => relation.start <= sceneIndex
-        && relation.end >= sceneIndex
+      return data.relations.filter(relation => relationInRange(relation, sceneIndex)
         && (relationType === 'all' || relation.type === relationType));
     }
 
@@ -177,7 +180,7 @@
     }
 
     function activeFactionRelations(sceneIndex) {
-      return data.factionRelations.filter(relation => relation.start <= sceneIndex && relation.end >= sceneIndex);
+      return data.factionRelations.filter(relation => relationInRange(relation, sceneIndex));
     }
 
     function sceneChangesAt(sceneIndex) {
@@ -268,6 +271,7 @@
       officeTermsFor,
       turningPointAt,
       relationChangesFor,
+      relationInRange,
       relationsFor,
       sceneChangesAt,
       sceneById,
