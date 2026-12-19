@@ -48,6 +48,13 @@ test('following Katsura from Kinmon preserves the background role and the separa
   assert.equal(resolve('person', 'kido', { via: 'ikedaya' }).origin, null);
 });
 
+test('the mission appears in the Satsuma guide without adding the clan to the main Choshu event', () => {
+  const view = resolve('faction', 'satsuma', { sceneId: '1865-choshu', limitId: '1865-choshu' });
+  assert.ok(!view.scene.factionIds.includes('satsuma'));
+  assert.deepEqual(view.guide.map(i => i.id), ['satsuma-mission-1865']);
+  assert.ok(!view.edges.some(e => e.target.kind === 'incident'));
+});
+
 test('the origin identifies the specific incident role even with the same office and several incident ties', () => {
   const ikedaya = resolve('person', 'katamori', { via: 'ikedaya' });
   const battle = resolve('person', 'katamori', { via: 'kinmon-conflict' });
@@ -94,7 +101,7 @@ test('history preserves separate periods and past names while the scene and its 
   assert.equal(history.scene.id, kinmon);
   assert.ok(history.incidents.every(i => i.sceneId === kinmon));
   assert.deepEqual([...new Set(history.guide.map(i => i.sceneId))],
-    [kinmon, satcho, '1863-aug18', '1863-joi', '1862-bunkyu', '1858-ansei', '1853-blackships']);
+    [kinmon, satcho, '1865-choshu', '1863-aug18', '1863-joi', '1862-bunkyu', '1858-ansei', '1853-blackships']);
   assert.ok(history.guide.some(i => i.id === 'tenguto-uprising-westward'));
   const choshu = resolve('faction', 'choshu', { ...options, sceneId: '1863-aug18' });
   assert.equal(choshu.guide[0].id, 'august18-coup');

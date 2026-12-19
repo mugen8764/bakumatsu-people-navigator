@@ -139,7 +139,9 @@ line.context{stroke-dasharray:1 6;stroke-linecap:round;stroke-width:2.6}
 .tag{color:var(--green);background:var(--jade)}
 .banner{padding:22px;background:var(--stamp) url(atlas-hills.svg) no-repeat right bottom;background-size:cover;color:#112e44;min-height:143px;border-radius:11px 11px 0 0}
 .banner .tag{background:#fffdf5de;color:#235044}
-.banner h2{max-width:72%;margin-top:4px;text-shadow:0 0 6px #f9f5e8,0 0 15px #fff}
+.banner h2{max-width:72%;margin-top:4px;text-wrap:balance}
+.banner h2 span{background:#fff9e9db;box-shadow:0 0 7px 3px #fff9e9db;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.origin>small:first-of-type{display:block;margin-bottom:5px}
 h2{font-size:1.7rem;line-height:1.45}
 h3{font-size:1.12rem;margin-top:19px}
 .detail-body,#comparison{padding:20px 23px}

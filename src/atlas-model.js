@@ -121,7 +121,7 @@
         // The parent scene is an index, not evidence of participation in its incidents.
         const parent = i => history.scenes[order.get(i.sceneId)];
         const named = i => parent(i).title.includes(i.title);
-        result.guide = scope.incidents.filter(i => parent(i).factionIds.includes(id))
+        result.guide = scope.incidents.filter(i => parent(i).factionIds.includes(id) || i.title.startsWith(center.title + 'の'))
           .sort((a, b) => byScene(a, b) || Number(named(b)) - Number(named(a)))
           .map(incidentNode);
       }

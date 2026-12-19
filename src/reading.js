@@ -15,15 +15,18 @@
     ['tenguto-uprising-westward', '1865-choshu'],
     ['kameyama-shachu-procurement', '1866-satcho']
   ]);
-  const checkedSummaries = new Set(['august18-coup', 'ikedaya', 'kinmon-conflict', 'satcho-agreement']);
+  const checkedSummaries = new Set(['august18-coup', 'ikedaya', 'kinmon-conflict', 'satcho-agreement',
+    'harris-arrival-1856', 'harris-audience-1857', 'satsuma-mission-1865', 'kameyama-shachu-procurement',
+    'ansei-purge', 'edo-castle-surrender']);
   // Other status roles may be prose or report later appointments.
   const checkedRoles = new Set([
     '薩摩藩国父', '薩摩藩軍賦役', '薩摩藩御側役', '薩摩藩家老', '薩摩藩士', '薩摩藩士・禁門の変従軍者',
     '京都潜伏・但馬へ逃走', '京都守護職', '新選組局長', '新選組副長', '新選組隊士', '外国奉行退任後',
+    '英国派遣の視察員', '駐日米国総領事・条約改定全権委員',
     '老中', '外国奉行', '勘定奉行', '天皇', '14代将軍', '禁裏御守衛総督・摂海防禦指揮', '長州藩士', '会津藩主'
   ]);
   const laterLabels = new Map([
-    ['国書受領・条約交渉', '1854-treaty'], ['密航希望を拒否', '1854-treaty'],
+    ['国書受領・条約交渉', '1854-treaty'],
     ['将軍家の継承競争と補佐', '1862-bunkyu'], ['公武合体の婚姻', '1862-bunkyu'],
     ['王政復古の政変', '1868-toba'], ['辞官・納地処分', '1868-toba'], ['徳川処分・軍事対立', '1868-toba'],
     ['江戸開城の事前交渉', '1868-edo'], ['駿府会談', '1868-edo'], ['徳川家への寛典嘆願', '1868-edo'],

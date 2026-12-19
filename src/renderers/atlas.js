@@ -27,6 +27,10 @@
 
     function render(state, view, perPage) {
       const { scene, center, people, factions, incidents, origin } = view;
+      const incidentDate = edge => data.incidents[edge.incidentId]?.date;
+      // Keep the scene label for multi-year spans. A single dated incident can predate it.
+      const startYear = date => date?.match(/^(\d{4})年(?!.*\d{4}年)/)?.[1];
+      const otherYear = date => startYear(date) && Number(startYear(date)) !== scene.year;
       function go(node) {
         const via = center.kind === 'incident' && node.kind === 'person' ? ` data-via="${esc(center.id)}"` : '';
         return `data-go="${esc(node.kind)}" data-id="${esc(node.id)}" data-when="${esc(node.sceneId)}"${via}`;
@@ -74,7 +78,7 @@
       }
 
       function incidentLink(i) {
-        return `<button class="link-row" ${go({ ...i, kind: 'incident' })}>${esc(i.title)}<span aria-hidden="true">›</span></button>`;
+        return `<button class="link-row" ${go({ ...i, kind: 'incident' })}>${otherYear(i.date) ? esc(startYear(i.date)) + '年　' : ''}${esc(i.title)}<span aria-hidden="true">›</span></button>`;
       }
 
       const choice = (value, label, selected) => `<option value="${esc(value)}"${value === selected ? ' selected' : ''}>${esc(label)}</option>`;
@@ -121,7 +125,7 @@
         const [first, ...rest] = guide;
         const showAll = state.filter === 'incident' || state.view === 'list';
         const history = state.mode === 'history';
-        const button = i => `<button ${go(i)}>${history ? `<small>${esc(i.date)}</small>` : ''}${esc(i.title)} <span aria-hidden="true">›</span></button>`;
+        const button = i => `<button ${go(i)}>${history || otherYear(i.date) ? `<small>${esc(i.date)}</small>` : ''}${esc(i.title)} <span aria-hidden="true">›</span></button>`;
         return `<section class="event-guide" aria-labelledby="guideTitle">
           <div><h2 id="guideTitle">${history ? '各時点の事件（上限まで）' : '同じ時期の事件'} <small>${guide.length}件</small></h2>
             <p>この欄は${esc(center.title)}の参加の有無を示しません。</p></div>
@@ -150,7 +154,7 @@
       const edgeAction = (e, index) => `data-edge="${index}" aria-label="${esc(e.target.title + '・' + e.label)}の根拠"`;
       const nodeAction = e => go(e.target) + (e.involvement ? ` aria-label="${esc(e.target.title)}（${esc(e.label)}）を中心に"` : '');
       const edgeButton = e => `<button class="edge ${esc(tone(e))}" ${edgeAction(e, e.index)}
-        aria-pressed="${e.index === state.edge}">${esc(e.label)}<small>${scenes.get(e.sceneId).year}年</small></button>`;
+        aria-pressed="${e.index === state.edge}">${esc(e.label)}<small>${esc(startYear(incidentDate(e)) || scenes.get(e.sceneId).year)}年</small></button>`;
       const nodeButton = e => `<button class="node" ${nodeAction(e)}><span class="seal">${seal(e.target)}</span><strong>${esc(e.target.title)}</strong></button>`;
 
       function graph() {
@@ -176,7 +180,7 @@
       }
 
       const list = () => `<div id="list"><h2>${esc(center.title)}の関係</h2>${links.map(e =>
-        `<div class="entry">${nodeButton(e)}<div><small>${e.involvement ? sample(e.involvement, e.label) : categories[e.category]}　${stamp(e.sceneId)}</small>
+        `<div class="entry">${nodeButton(e)}<div><small>${e.involvement ? sample(e.involvement, e.label) : categories[e.category]}　${incidentDate(e) ? esc(incidentDate(e)) : stamp(e.sceneId)}</small>
         <p>${esc(e.detail)}</p></div>${edgeButton(e)}</div>`).join('')}</div>`;
 
       function roleLabel(e) {
@@ -190,7 +194,7 @@
           <div class="detail-body">${e.involvement ? roleLabel(e) : tag(categories[e.category])}<h2>${esc(e.detail)}</h2>
           <p>${relation(e.from,e.to,e.direction)}</p>
           ${e.involvement === 'context' ? contextNote : ''}
-          <small>${date}</small>${incident ? `<p>${esc(incident.title)}　${esc(incident.date)}</p>` : ''}
+          ${incident ? `<small>${esc(incident.date)}</small><p>${esc(incident.title)}</p>` : `<small>${date}</small>`}
           ${evidence(e.evidence, e.involvement ? '事件との関係の出典' : '出典を見る')}<button class="primary" ${go(e.target)}>${esc(e.target.title)}を中心に</button></div>`;
       }
 
@@ -199,13 +203,13 @@
         const group = factions.find(f => f.id === center.factionId);
         const name = id => event.participants.find(p => p.personId === id).displayName;
         const peers = view.edges.filter(e => e.category === 'period' && e.sceneId === scene.id);
-        const focusIncident = view.guide.find(i => i.sceneId === scene.id && i.summary);
+        const focusIncident = view.guide.find(i => i.sceneId === scene.id && i.summary && !otherYear(i.date));
         const relevant = center.kind === 'person' ? incidents.filter(i => i.participants.some(p => p.personId === center.id)) : [];
         const ties = event ? event.relations.map(r => `<article><b>${relation(name(r.aPersonId),name(r.bPersonId),r.direction)}</b>
           <p>${esc(r.label)}</p>${evidence(r.evidence, '関係の出典')}</article>`).join('') : '';
-        return `<div class="banner">${tag(kindLabel[center.kind])}<h2>${esc(center.title)}</h2></div>
+        return `<div class="banner">${tag(kindLabel[center.kind])}<h2><span>${esc(center.title)}</span></h2></div>
           <div class="detail-body">
-          ${origin ? `<section class="origin"><h3>${esc(origin.to)}との関係</h3>
+          ${origin ? `<section class="origin"><h3>${esc(origin.to)}との関係</h3><small>${esc(incidentDate(origin))}</small>
             ${roleLabel(origin)}${origin.detail === origin.label ? '' : `<p>${esc(origin.detail)}</p>`}
             ${origin.involvement === 'context' ? contextNote : ''}
             ${evidence(origin.evidence, '事件との関係の出典')}</section>
@@ -230,7 +234,10 @@
       }
       const sceneNames = center.kind === 'incident' ? [] :
         scene.people.slice(0, 3).map(id => people.find(p => p.id === id)?.display).filter(Boolean);
-      const caption = `<div class="scene-title"><div><b>${scene.year}年</b> ${esc(scene.title)}</div>
+      const dateLabel = center.date
+        ? `<b>${esc(center.date)}</b>${otherYear(center.date) ? `（${scene.year}年の時点に収録）` : ''}`
+        : `<b>${scene.year}年</b> ${esc(scene.title)}`;
+      const caption = `<div class="scene-title"><div>${dateLabel}</div>
         <small class="focus-name">中心　${esc(center.title)}</small>
         ${sceneNames.length ? `<small>同時期の主要人物 ${esc(sceneNames.join('・'))}</small>` : ''}</div>`;
       const hint = links.length ? '<p class="hint"><b>名前</b>で中心を移動　<b>線のラベル</b>で関係と出典を開く</p>' : '';

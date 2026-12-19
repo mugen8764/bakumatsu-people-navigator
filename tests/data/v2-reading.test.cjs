@@ -13,7 +13,7 @@ const person = id => ({ kind: 'person', id });
 const satsuma = { kind: 'faction', id: 'satsuma' };
 const at = (sceneId, target, limitId = sceneId) => reading.extract({ sceneId, target, limitId });
 
-test('M1 reproduces all M0 edges, direction, dates and evidence at each scene with the full limit', () => {
+test('M1 reproduces M0 plus the reviewed M3 edges, direction, dates and evidence at each scene with the full limit', () => {
   for (const { id } of data.scenes) {
     const result = at(id, undefined, last);
     assertSceneRelations(id, {
@@ -161,6 +161,12 @@ test('unknown targets and scenes beyond the limit cannot fall back to unfiltered
 
 test('recheck prose against the reading boundary before displaying an edited summary', () => {
   const checked = {
+    'harris-arrival-1856': 'e3b5362f28a42c2debfbcd9f0c2e10c0365e2595f41f3259803ec01044b0555d',
+    'harris-audience-1857': 'dd04000c9c3cebf0721d85777fbb6a1e48d27a21614b3add76edeb1b5974594d',
+    'ansei-purge': 'd7bb7064ff1dfc8929d38e9fca00437439166f9dde202a5f0092790ae73556cd',
+    'satsuma-mission-1865': 'bdce37727705938808ed6cc2ba10967b1009821b714a78bff753015ab30c76e3',
+    'kameyama-shachu-procurement': '80d6994234be578a8655a9794247851f27bb39ac406f86b3e3ec3bf50953a2d3',
+    'edo-castle-surrender': '5fedac10b5b3ca3fab1c5c3d6dec8893f712652a5c6f8cce0af6e75325c2d6eb',
     'august18-coup': '0fe3648f3e9cbc0c46cf171ecdb4f78760bd15dcb5fd7e8ee432b65af3cb2e1c',
     ikedaya: '8dcef0ba296e39e3e9c14110ffeee7c710fbec13b31413918dd78a904f358b9c',
     'kinmon-conflict': '47b826011de54646ba20816f50d18c836a9cb69b8a3a274f341733c80921c953',

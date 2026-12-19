@@ -107,7 +107,7 @@
   function search() {
     const matches = searchReading(reading, query.value, state);
     results.innerHTML = matches.map(m => `<button data-go="${m.kind}" data-id="${esc(m.id)}" data-when="${esc(m.sceneId)}">
-      <b>${esc(m.title)}</b><small>${kindLabel[m.kind]} ・ ${scenes[index(m.sceneId)].year}年 ${esc(m.role)}</small></button>`).join('')
+      <b>${esc(m.title)}</b><small>${kindLabel[m.kind]} ・ ${m.kind === 'incident' ? esc(data.incidents[m.id].date) : scenes[index(m.sceneId)].year + '年'} ${esc(m.role)}</small></button>`).join('')
       || '<p>閲覧上限までの記録に一致する項目がありません。</p>';
     results.hidden = false;
     results.scrollTop = 0;
