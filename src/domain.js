@@ -5,6 +5,12 @@
 }(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   'use strict';
 
+  const eventPaths = [
+    ['長州征討の前後をたどる', ['first-choshu-expedition', 'choshu_reform', 'satcho-agreement', 'second-choshu-war']],
+    ['薩摩藩と英国の関係をたどる', ['namamugi-1862', 'satsuma-britain-1863', 'satsuma-mission-1865']],
+    ['和親から通商までをたどる', ['friendship-treaty-1854', 'harris-arrival-1856', 'harris-audience-1857', 'commercial-treaty-1858']]
+  ];
+
   function readingKanasFor(person, displayName) {
     if (!person || !displayName) return [];
     if (displayName === person.name) return person.kana ? [person.kana] : [];
@@ -126,9 +132,12 @@
       return canonicalNameAppearsLater ? person.name : null;
     }
 
+    function relationInRange(relation, first, last = first) {
+      return relation.start <= last && relation.end >= first;
+    }
+
     function activeRelations(sceneIndex, relationType = 'all') {
-      return data.relations.filter(relation => relation.start <= sceneIndex
-        && relation.end >= sceneIndex
+      return data.relations.filter(relation => relationInRange(relation, sceneIndex)
         && (relationType === 'all' || relation.type === relationType));
     }
 
@@ -177,7 +186,7 @@
     }
 
     function activeFactionRelations(sceneIndex) {
-      return data.factionRelations.filter(relation => relation.start <= sceneIndex && relation.end >= sceneIndex);
+      return data.factionRelations.filter(relation => relationInRange(relation, sceneIndex));
     }
 
     function sceneChangesAt(sceneIndex) {
@@ -252,6 +261,7 @@
       activeRelations,
       eventPeerGroupsFor,
       eventPeersFor,
+      eventPaths,
       eventScene,
       factionAt,
       getPerson,
@@ -268,6 +278,7 @@
       officeTermsFor,
       turningPointAt,
       relationChangesFor,
+      relationInRange,
       relationsFor,
       sceneChangesAt,
       sceneById,

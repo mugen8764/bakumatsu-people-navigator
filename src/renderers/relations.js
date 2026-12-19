@@ -3,16 +3,16 @@
 }(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   'use strict';
 
+  function relationClass(type) {
+    if (['対立', '敵対', '軍事衝突', '征討・内戦'].includes(type)) return 'conflict';
+    if (['政治協力', '仲介・交渉', '接近・提携', '京都で連携', '改革協力'].includes(type)) return 'cooperation';
+    if (['主従・登用', '組織'].includes(type)) return 'organization';
+    return 'personal';
+  }
+
   function createRelationsRenderer(context) {
     const { $, $$, actions, data, domain, shared, state } = context;
     const esc = shared.escapeHtml;
-
-    function relationClass(type) {
-      if (type === '対立') return 'conflict';
-      if (['政治協力', '仲介・交渉'].includes(type)) return 'cooperation';
-      if (['主従・登用', '組織'].includes(type)) return 'organization';
-      return 'personal';
-    }
 
     function personNode(person, status, x, y, selected = false) {
       const width = selected ? 168 : 142;
@@ -219,5 +219,5 @@
     return { render };
   }
 
-  return { createRelationsRenderer };
+  return { createRelationsRenderer, relationClass };
 }));

@@ -1,0 +1,162 @@
+(function exposeAtlasModel(root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.BM_ATLAS_MODEL = api;
+}(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+  'use strict';
+
+  // Editorial selections backed by the incident summaries. Sharing a scene
+  // (or being listed in its guide) does not establish involvement.
+  const turningPoints = new Map([
+    ['friendship-treaty-1854', ['bakufu']],
+    ['commercial-treaty-1858', ['bakufu', 'imperial-court']],
+    ['namamugi-1862', ['satsuma']],
+    ['satsuma-britain-1863', ['satsuma']],
+    ['august18-coup', ['choshu', 'satsuma', 'aizu']],
+    ['ikedaya', ['shinsengumi']],
+    ['kinmon-conflict', ['choshu', 'satsuma', 'aizu']],
+    ['satsuma-mission-1865', ['satsuma']],
+    ['satcho-agreement', ['choshu', 'satsuma']],
+    ['edo-castle-surrender', ['former-bakufu', 'new-government']]
+  ]);
+
+  const personNode = ({ id, sceneId, display: title, factionId, role, evidence }) =>
+    ({ kind: 'person', id, sceneId, title, factionId, role, evidence });
+  const factionNode = ({ kind, id, sceneId, name: title, evidence, turningPoint }) =>
+    ({ kind, id, sceneId, title, evidence, turningPoint });
+  const incidentNode = ({ id, sceneId, title, date, summary, evidence }) =>
+    ({ kind: 'incident', id, sceneId, title, date, summary, evidence });
+  const participantNode = (p, sceneId) => ({
+    kind: 'person', id: p.personId, sceneId, title: p.displayName, role: p.role, evidence: p.evidence
+  });
+
+  function roleEdge(incident, p, target) {
+    const label = { onsite: '現場', decision: '意思決定', context: '背景' }[p.involvement];
+    return {
+      target, category: p.involvement === 'context' ? 'context' : 'role',
+      label, detail: p.role || label, involvement: p.involvement, side: p.side,
+      sceneId: incident.sceneId, incidentId: incident.id, incident: incidentNode(incident), evidence: p.evidence,
+      from: p.displayName, to: incident.title
+    };
+  }
+
+  function personIncidents(incidents, id) {
+    const edges = [];
+    for (const incident of incidents) {
+      const participant = key => incident.participants.find(p => p.personId === key);
+      const self = participant(id);
+      if (!self) continue;
+      edges.push(roleEdge(incident, self, incidentNode(incident)));
+      for (const r of incident.relations) {
+        if (r.aPersonId !== id && r.bPersonId !== id) continue;
+        // Keep the registered direction even when the viewer selected endpoint B.
+        const a = participant(r.aPersonId);
+        const b = participant(r.bPersonId);
+        edges.push({
+          target: participantNode(a === self ? b : a, incident.sceneId),
+          category: 'tie', label: '事件内', detail: r.label, sceneId: incident.sceneId,
+          incidentId: incident.id, incident: incidentNode(incident), evidence: r.evidence, direction: r.direction,
+          from: a.displayName, to: b.displayName
+        });
+      }
+    }
+    return edges;
+  }
+
+  function createAtlasModel(reading, factionIds) {
+    function resolve({ sceneId, limitId, mode = 'current', kind, id, via }) {
+      // Only the history projection contains the complete, permitted scene index.
+      const history = reading.extract({ sceneId, limitId, mode: 'history' });
+      const scope = mode === 'history' ? history : reading.extract({ sceneId, limitId, mode });
+      const current = item => item.sceneId === sceneId;
+      const scene = scope.scenes.find(s => s.id === sceneId);
+      const people = scope.people.filter(current);
+      const factions = scope.factions.filter(current);
+      const incidents = scope.incidents.filter(current);
+      const center = [
+        ...people.map(personNode), ...factions.map(factionNode), ...incidents.map(incidentNode)
+      ].find(node => node.kind === kind && node.id === id) || null;
+      const result = { scene, people, factions, incidents, center, edges: [], guide: [], origin: null };
+      if (!center) return result;
+      if (kind === 'incident') {
+        const incident = incidents.find(item => item.id === id);
+        result.edges = incident.participants.map(p => roleEdge(incident, p, participantNode(p, sceneId)));
+        result.path = reading.incidentPath(id, history.incidents).map(incidentNode);
+        return result;
+      }
+
+      const order = new Map(history.scenes.map((s, i) => [s.id, i]));
+      const selected = order.get(sceneId);
+      const personal = kind === 'person';
+      const periods = personal ? scope.relations : scope.factionRelations;
+      const edges = result.edges;
+      for (const r of periods) {
+        const key = personal ? id : center.title;
+        if (r.a !== key && r.b !== key) continue;
+        // Use the selected scene inside the period, otherwise its nearest recorded end.
+        const index = Math.max(r.start, Math.min(selected, r.end ?? selected));
+        const when = history.scenes[index].id;
+        const endpoint = value => personal
+          ? personNode(scope.people.find(p => p.id === value && p.sceneId === when))
+          : factionNode(scope.factions.find(f => f.id === factionIds[value] && f.sceneId === when));
+        const a = endpoint(r.a);
+        const b = endpoint(r.b);
+        edges.push({
+          target: a.id === id ? b : a, category: 'period', sceneId: when,
+          startId: history.scenes[r.start].id, endId: history.scenes[r.end]?.id ?? null,
+          label: r.type || (r.label && r.label.length <= 5 ? r.label : '勢力関係'),
+          detail: r.label || '関係名は閲覧上限により非表示', evidence: r.evidence,
+          direction: r.direction || 'none', from: a.title, to: b.title
+        });
+      }
+
+      // Coalesce repeated projections of a status, preserving name, role and evidence changes.
+      const seen = new Set();
+      const members = scope.people.filter(p => personal ? p.id === id : p.factionId === id);
+      members.sort((a, b) => Number(current(b)) - Number(current(a)) || order.get(b.sceneId) - order.get(a.sceneId));
+      for (const p of members) {
+        const key = JSON.stringify([p.id, p.display, p.factionId, p.role, p.evidence]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const group = scope.factions.find(f => f.id === p.factionId && f.sceneId === p.sceneId);
+        const field = group.kind === 'field';
+        const label = field ? '活動分野' : '所属';
+        edges.push({
+          target: personal ? factionNode(group) : personNode(p),
+          category: field ? 'field' : 'member', label, detail: p.role || label,
+          sceneId: p.sceneId, evidence: p.evidence, from: p.display, to: group.name
+        });
+      }
+
+      const byScene = (a, b) => Number(current(b)) - Number(current(a)) || order.get(b.sceneId) - order.get(a.sceneId);
+      if (personal) {
+        const incidentEdges = personIncidents(scope.incidents, id);
+        edges.push(...incidentEdges);
+        // Re-resolve the participant in the permitted projection, never a person-to-person tie.
+        result.origin = incidentEdges.find(e => current(e) && e.involvement && e.incidentId === via) || null;
+      } else if (kind === 'faction') {
+        const focus = incidents.find(i => turningPoints.get(i.id)?.includes(id)
+          && i.summary && i.evidence.reviewStatus === 'verified');
+        result.focusIncident = focus ? incidentNode(focus) : null;
+        // The parent scene is an index, not evidence of participation in its incidents.
+        const parent = i => history.scenes[order.get(i.sceneId)];
+        const named = i => parent(i).title.includes(i.title);
+        result.guide = scope.incidents.filter(i => parent(i).factionIds.includes(id) || i.title.startsWith(center.title + 'の'))
+          .sort((a, b) => byScene(a, b) || Number(named(b)) - Number(named(a)))
+          .map(incidentNode);
+      }
+
+      // Surface direct ties and main actors before the full list.
+      function priority(edge) {
+        if (edge.category === 'period') return 0;
+        if (!personal && !scene.people.includes(edge.target.id)) return 2;
+        return 1;
+      }
+      edges.sort((a, b) => byScene(a, b) || priority(a) - priority(b));
+      return result;
+    }
+    return { resolve };
+  }
+
+  return { createAtlasModel };
+}));
