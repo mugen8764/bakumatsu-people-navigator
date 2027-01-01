@@ -1,5 +1,4 @@
 const assert = require('node:assert/strict');
-const { createHash } = require('node:crypto');
 const test = require('node:test');
 const data = require('../../data.json');
 const { factions: factionIds } = require('../../schema/v2/id-mappings.json');
@@ -13,20 +12,21 @@ const person = id => ({ kind: 'person', id });
 const satsuma = { kind: 'faction', id: 'satsuma' };
 const at = (sceneId, target, limitId = sceneId) => reading.extract({ sceneId, target, limitId });
 
-test('M1 reproduces M0 plus the reviewed M3 edges, direction, dates and evidence at each scene with the full limit', () => {
+test('all scenes reproduce M0 plus the reviewed M3 edges, direction, dates and evidence regardless of legacy limit', () => {
   for (const { id } of data.scenes) {
-    const result = at(id, undefined, last);
+    const result = at(id, undefined, data.scenes[0].id);
+    assert.deepEqual(result, at(id, undefined, last));
     assertSceneRelations(id, {
       people: result.relations, factions: result.factionRelations, incidents: result.incidents
     });
   }
 });
 
-test('a period remains visible in 1864 without disclosing its future end or merging it with incident ties', () => {
+test('a period has dated endpoints in 1864 and is separate from incident ties', () => {
   const result = at(kinmon, person('kondo'));
   const custody = result.relations.find(r => r.a === 'katamori' && r.b === 'kondo');
   assert.equal(custody.label, '会津藩預かり');
-  assert.equal(custody.end, null);
+  assert.equal(data.scenes[custody.end].id, '1868-edo');
   assert.ok(result.relations.every(r => r.a === 'kondo' || r.b === 'kondo'));
   assert.deepEqual(result.incidents.map(i => i.id), ['ikedaya']);
   const tie = result.incidents[0].relations.find(r => r.id === 'ikedaya-katamori-kondo');
@@ -71,7 +71,7 @@ test('year navigation lists individual scenes or explicitly points to a previous
     const result = reading.yearOptions(year, last);
     assert.deepEqual(result.scenes.map(s => s.id), ids);
     assert.equal(result.previous, null);
-    assert.deepEqual(reading.yearOptions(year, ids[0]).scenes.map(s => s.id), [ids[0]]);
+    assert.deepEqual(reading.yearOptions(year, ids[0]).scenes.map(s => s.id), ids);
   }
   const gap = reading.yearOptions(1861, kinmon);
   assert.deepEqual(gap.scenes, []);
@@ -85,8 +85,7 @@ test('same-year scenes have distinct records and do not carry expired ties forwa
   assert.deepEqual(withChoshu('1863-joi'), []);
   assert.equal(withChoshu('1863-aug18')[0].label, '敵対');
   assert.equal(withChoshu(kinmon)[0].label, '敵対');
-  // The next period already exists, but its label includes the later partnership.
-  assert.equal(withChoshu('1865-choshu')[0].label, null);
+  assert.equal(withChoshu('1865-choshu')[0].label, '接近・提携');
   assert.equal(withChoshu('1866-satcho')[0].label, '接近・提携');
   const agreement = sceneId => at(sceneId, person('kido')).relations.some(r => r.a === 'saigo');
   assert.ok(agreement('1866-satcho'));
@@ -97,35 +96,41 @@ test('same-year scenes have distinct records and do not carry expired ties forwa
   ]);
 });
 
-test('history reaches the independent reading limit and preserves multiple periods for a pair exactly once', () => {
+test('history spans the full timeline and preserves multiple periods for a pair exactly once', () => {
   const history = reading.extract({ sceneId: kinmon, limitId: '1866-satcho', target: satsuma, mode: 'history' });
   const ties = history.factionRelations.filter(r => r.a === '薩摩藩' && r.b === '長州藩');
   assert.deepEqual(ties.map(r => r.label).sort(), ['接近・提携', '敵対']);
   assert.deepEqual(history.incidents, []);
   const earlier = reading.extract({ sceneId: '1863-joi', limitId: kinmon, target: person('kido'), mode: 'history' });
-  assert.deepEqual(earlier.incidents.map(i => i.id), ['kinmon-conflict']);
-  assert.ok(!earlier.relations.some(r => r.a === 'saigo'));
+  assert.ok(earlier.incidents.some(i => i.id === 'kinmon-conflict'));
+  assert.ok(earlier.incidents.some(i => i.id === 'satcho-agreement'));
+  assert.ok(earlier.relations.some(r => r.a === 'saigo'));
 });
 
-test('limited reading suppresses future names, outcomes and unassessed prose even without year numerals', () => {
+test('neither current nor history exposes editorial prose, private fields or unreviewed notes', () => {
   const copy = structuredClone(data);
   const marker = '未判定の後日談';
   copy.people.find(p => p.id === 'kido').statuses[kinmon].stance = marker;
   copy.incidents.ikedaya.relations[0].description = marker;
   copy.incidents.ikedaya.participants[0].summary = marker;
   copy.factionRelations.find(r => r.label === '敵対').text = marker;
+  copy.people.find(p => p.id === 'kido').evidence.note = marker;
+  copy.incidents.ikedaya.evidence.note = marker;
+  copy.incidents.ikedaya.relations[0].evidence.note = marker;
+  copy.factions['薩摩藩'].evidence.note = marker;
+  copy.relations[0].private = marker;
+  copy.scenes[7].evidence.note = marker;
   const limited = createReading(copy, factionIds);
   for (const mode of ['current', 'history']) {
     const result = limited.extract({ sceneId: kinmon, limitId: kinmon, mode });
     assert.ok(result.people.some(p => p.id === 'kido' && p.display === '桂小五郎'));
     assert.ok(result.incidents.some(i => i.id === 'kinmon-conflict'));
-    assert.ok(!result.incidents.some(i => i.id === 'tenguto-uprising-westward'));
+    assert.ok(result.incidents.some(i => i.id === 'tenguto-uprising-westward'));
     const serialized = JSON.stringify(result);
     assert.ok(!serialized.includes(marker));
-    assert.ok(!/薩長盟約|薩長同盟|木戸準一郎|木戸孝允|川路利良|186[5-9]年/.test(serialized));
+    assert.equal(result.incidents.some(i => i.id === 'satcho-agreement'), mode === 'history');
+    assert.ok(!serialized.includes('"note":'));
   }
-  assert.ok(!JSON.stringify(at('1858-ansei')).includes('のち失脚'));
-  assert.ok(!JSON.stringify(at('1865-choshu')).includes('薩長盟約'));
 });
 
 test('a field groups people without asserting a political alliance or direct incident participation', () => {
@@ -153,36 +158,40 @@ test('review status stays attached to the correct status, incident or participan
   assert.ok(!Object.hasOwn(shogun.evidence, 'note'));
 });
 
-test('unknown targets and scenes beyond the limit cannot fall back to unfiltered data', () => {
-  for (const invalid of [at(kinmon, person('constructor')), at('1866-satcho', undefined, kinmon)]) {
+test('unknown targets and unknown scenes cannot fall back to unfiltered data', () => {
+  for (const invalid of [at(kinmon, person('constructor')), at('unknown', undefined, kinmon), at(kinmon, { kind: 'incident', id: '__proto__' })]) {
     for (const key of ['people', 'factions', 'incidents', 'relations', 'factionRelations']) assert.deepEqual(invalid[key], []);
   }
 });
 
-test('recheck prose against the reading boundary before displaying an edited summary', () => {
-  const checked = {
-    'commercial-treaty-1858': '9400969dc639b0cf92befe41d1b8c9bca8e79b7b857149734c9c89b386392a67',
-    'satsuma-britain-1863': 'b996c5c8265040b6f794fb0fe1e170093a214bd8bad5c5a566dcc3a719398e2d',
-    'friendship-treaty-1854': 'ffb46f722160030247253887e7a920387b899f72397760750872376674fa6ca5',
-    'namamugi-1862': '09cec44ab288fe175ebcc8338edd334b70cb2129a32f2c399fa9e499fc91afbe',
-    'harris-arrival-1856': 'e3b5362f28a42c2debfbcd9f0c2e10c0365e2595f41f3259803ec01044b0555d',
-    'harris-audience-1857': 'dd04000c9c3cebf0721d85777fbb6a1e48d27a21614b3add76edeb1b5974594d',
-    'ansei-purge': 'd7bb7064ff1dfc8929d38e9fca00437439166f9dde202a5f0092790ae73556cd',
-    'satsuma-mission-1865': 'bdce37727705938808ed6cc2ba10967b1009821b714a78bff753015ab30c76e3',
-    'kameyama-shachu-procurement': '80d6994234be578a8655a9794247851f27bb39ac406f86b3e3ec3bf50953a2d3',
-    'edo-castle-surrender': '5fedac10b5b3ca3fab1c5c3d6dec8893f712652a5c6f8cce0af6e75325c2d6eb',
-    'august18-coup': '0fe3648f3e9cbc0c46cf171ecdb4f78760bd15dcb5fd7e8ee432b65af3cb2e1c',
-    ikedaya: '8dcef0ba296e39e3e9c14110ffeee7c710fbec13b31413918dd78a904f358b9c',
-    'kinmon-conflict': '47b826011de54646ba20816f50d18c836a9cb69b8a3a274f341733c80921c953',
-    'satcho-agreement': '03718d59d927f62929b1d68e8339aa92cc73ed852c9795a61a2964fc4a41149e'
-  };
-  const scope = reading.extract({ sceneId: kinmon, limitId: '1868-tohoku', mode: 'history' });
-  assert.deepEqual(Object.fromEntries(scope.incidents.filter(i => i.summary).map(i =>
-    [i.id, createHash('sha256').update(i.summary).digest('hex')])), checked);
-  assert.doesNotMatch(JSON.stringify(at('1854-treaty').incidents), /1858年の自由貿易|mofa_treaty_1858/);
-  assert.doesNotMatch(JSON.stringify(at('1862-bunkyu')), /外交要求に発展/);
-  assert.doesNotMatch(JSON.stringify(at('1863-joi')), /11月の賠償合意/);
-  assert.doesNotMatch(JSON.stringify(at(kinmon)), /恭順後の藩政転換/);
-  assert.doesNotMatch(JSON.stringify(at('1867-taisei')), /王政復古の政変|辞官・納地処分/);
-  assert.doesNotMatch(JSON.stringify(at('1868-toba')), /江戸開城の事前交渉|駿府会談/);
+test('all public introductions retain their own evidence separately from status and role records', () => {
+  const scope = reading.extract({ sceneId: kinmon, mode: 'history' });
+  for (const p of data.people) {
+    const records = scope.people.filter(i => i.id === p.id);
+    assert.ok(records.length, p.id);
+    for (const r of records) check(r.intro, r.introEvidence, p.oneLine, p.evidence);
+  }
+  for (const [name, f] of Object.entries(data.factions)) {
+    const records = scope.factions.filter(i => i.id === factionIds[name]);
+    assert.ok(records.length, name);
+    for (const r of records) check(r.intro, r.introEvidence, f.summary, f.evidence);
+  }
+  for (const i of Object.values(data.incidents)) {
+    const r = scope.incidents.find(item => i.id === item.id);
+    check(r.summary, r.evidence, i.summary, i.evidence);
+    assert.equal(r.date, i.date);
+    assert.equal(r.sceneId, i.sceneId);
+  }
+  for (const s of data.scenes) {
+    const r = scope.scenes.find(item => item.id === s.id);
+    const source = s.id === '1866-satcho' ? data.events[s.event] : s;
+    check(r.summary, r.summaryEvidence, source.summary || source.description, source.evidence);
+  }
+  function check(text, evidence, expected, source) {
+    assert.ok(text.trim());
+    assert.equal(text, expected);
+    assert.deepEqual(evidence, { reviewStatus: source.reviewStatus, sourceIds: source.sourceIds });
+    assert.ok(evidence.sourceIds.every(id => data.sources[id]?.url.startsWith('https://')));
+    if (source.reviewStatus === 'verified') assert.ok(evidence.sourceIds.length);
+  }
 });

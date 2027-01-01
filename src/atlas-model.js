@@ -20,10 +20,10 @@
     ['edo-castle-surrender', ['former-bakufu', 'new-government']]
   ]);
 
-  const personNode = ({ id, sceneId, display: title, factionId, role, evidence }) =>
-    ({ kind: 'person', id, sceneId, title, factionId, role, evidence });
-  const factionNode = ({ kind, id, sceneId, name: title, evidence, turningPoint }) =>
-    ({ kind, id, sceneId, title, evidence, turningPoint });
+  const personNode = ({ id, sceneId, display: title, factionId, role, evidence, intro, introEvidence }) =>
+    ({ kind: 'person', id, sceneId, title, factionId, role, evidence, intro, introEvidence });
+  const factionNode = ({ kind, id, sceneId, name: title, evidence, turningPoint, intro, introEvidence }) =>
+    ({ kind, id, sceneId, title, evidence, turningPoint, intro, introEvidence });
   const incidentNode = ({ id, sceneId, title, date, summary, evidence }) =>
     ({ kind: 'incident', id, sceneId, title, date, summary, evidence });
   const participantNode = (p, sceneId) => ({
@@ -64,20 +64,35 @@
   }
 
   function createAtlasModel(reading, factionIds) {
-    function resolve({ sceneId, limitId, mode = 'current', kind, id, via }) {
-      // Only the history projection contains the complete, permitted scene index.
-      const history = reading.extract({ sceneId, limitId, mode: 'history' });
-      const scope = mode === 'history' ? history : reading.extract({ sceneId, limitId, mode });
+    // Keep the complete date index separate from the current set of edges.
+    const history = reading.extract({ sceneId: reading.scenes[0].id, mode: 'history' });
+    function defaultScene(kind, id, preferred) {
+      const records = kind === 'person' ? history.people : history.factions;
+      const candidates = records.filter(item => item.id === id);
+      return (candidates.find(item => item.sceneId === preferred) || candidates[0])?.sceneId;
+    }
+
+    function resolve({ sceneId, mode = 'current', kind, id, via }) {
+      const scope = mode === 'history' ? history : reading.extract({ sceneId, mode });
       const current = item => item.sceneId === sceneId;
       const scene = scope.scenes.find(s => s.id === sceneId);
       const people = scope.people.filter(current);
       const factions = scope.factions.filter(current);
       const incidents = scope.incidents.filter(current);
       const center = [
+        ...(scene ? [{ kind: 'event', id: scene.event, sceneId, title: scene.title,
+          summary: scene.summary, evidence: scene.summaryEvidence }] : []),
         ...people.map(personNode), ...factions.map(factionNode), ...incidents.map(incidentNode)
       ].find(node => node.kind === kind && node.id === id) || null;
       const result = { scene, people, factions, incidents, center, edges: [], guide: [], origin: null };
       if (!center) return result;
+      if (kind === 'event') {
+        // A major event is an index. No participation edges can be inferred from it.
+        result.guide = incidents.map(incidentNode);
+        result.actors = scene.people.map(key => people.find(p => p.id === key)).filter(Boolean).map(personNode);
+        result.groups = factions.filter(f => scene.factionIds.includes(f.id)).map(factionNode);
+        return result;
+      }
       if (kind === 'incident') {
         const incident = incidents.find(item => item.id === id);
         result.edges = incident.participants.map(p => roleEdge(incident, p, participantNode(p, sceneId)));
@@ -105,7 +120,7 @@
           target: a.id === id ? b : a, category: 'period', sceneId: when,
           startId: history.scenes[r.start].id, endId: history.scenes[r.end]?.id ?? null,
           label: r.type || (r.label && r.label.length <= 5 ? r.label : '勢力関係'),
-          detail: r.label || '関係名は閲覧上限により非表示', evidence: r.evidence,
+          detail: r.label, evidence: r.evidence,
           direction: r.direction || 'none', from: a.title, to: b.title
         });
       }
@@ -132,7 +147,7 @@
       if (personal) {
         const incidentEdges = personIncidents(scope.incidents, id);
         edges.push(...incidentEdges);
-        // Re-resolve the participant in the permitted projection, never a person-to-person tie.
+        // Re-resolve the participant at the selected scene, never a person-to-person tie.
         result.origin = incidentEdges.find(e => current(e) && e.involvement && e.incidentId === via) || null;
       } else if (kind === 'faction') {
         const focus = incidents.find(i => turningPoints.get(i.id)?.includes(id)
@@ -155,7 +170,7 @@
       edges.sort((a, b) => byScene(a, b) || priority(a) - priority(b));
       return result;
     }
-    return { resolve };
+    return { resolve, defaultScene };
   }
 
   return { createAtlasModel };

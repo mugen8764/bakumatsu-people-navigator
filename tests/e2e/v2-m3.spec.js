@@ -57,7 +57,7 @@ for (const [width, height, colorScheme] of [[1280, 900, 'light'], [320, 640, 'da
     test('the audience keeps its own date, direction and evidence within the 1858 scene', crossBrowser, async ({ page }) => {
       const query = page.locator('#query');
       const detail = page.locator('#detail');
-      await page.locator('#limit').selectOption('1858-ansei');
+      await page.locator('#scene').selectOption('1858-ansei');
       await expect(page.locator('#scene')).toHaveValue('1858-ansei');
       await expect(detail.locator('[data-id=harris-arrival-1856]')).toHaveCount(0);
       await query.fill('ハリス');
@@ -73,7 +73,8 @@ for (const [width, height, colorScheme] of [[1280, 900, 'light'], [320, 640, 'da
       const origin = detail.locator('.origin');
       await expect(origin).toContainText('1857年12月7日');
       await expect(origin).toContainText('現場');
-      await expect(origin).not.toContainText(/死去|継嗣/);
+      // A collapsed source locator may cover multiple years of the biography.
+      await expect(origin).not.toContainText(/死去|継嗣/, { useInnerText: true });
       await expect(detail).toContainText('1858年の動向');
       const role = incidents['harris-audience-1857'].participants.find(p => p.personId === 'iesada');
       const audience = await openSources(detail, '事件との関係の出典');
@@ -85,11 +86,12 @@ for (const [width, height, colorScheme] of [[1280, 900, 'light'], [320, 640, 'da
       await page.locator('#back').press('Enter');
       await expect(page.locator('#center')).toContainText('ハリスの将軍謁見');
       await expect(page.locator('#center')).toBeInViewport();
-      await page.locator('#limit').selectOption('1854-treaty');
-      await expect(page.locator('#stage')).not.toContainText(/ハリス|将軍謁見/);
+      await page.locator('#scene').selectOption('1854-treaty');
+      await expect(page.locator('#network')).not.toContainText(/ハリス|将軍謁見/);
       await query.fill('ハリス');
       await expect(page.locator('#results')).toBeVisible();
-      await expect(page.locator('#results button')).toHaveCount(0);
+      await expect(page.locator('#results [data-id=harris]')).toContainText('1858年');
+      await expect(page.locator('#scene')).toHaveValue('1854-treaty');
     });
 
     test('the inspector and the two petitioners have distinct roles without invented ties', crossBrowser, async ({ page }) => {
@@ -97,9 +99,8 @@ for (const [width, height, colorScheme] of [[1280, 900, 'light'], [320, 640, 'da
       const detail = page.locator('#detail');
       await query.fill('五代才助');
       await expect(page.locator('#results')).toBeVisible();
-      await expect(page.locator('#results button')).toHaveCount(0);
-      await page.locator('#limit').selectOption('1865-choshu');
-      await query.fill('五代才助');
+      await expect(page.locator('#results [data-id=godai-tomoatsu]')).toContainText('1865年');
+      await expect(page.locator('#scene')).toHaveValue('1864-kinmon');
       await page.locator('#results [data-id=godai-tomoatsu]').press('Enter');
       await expect(detail.locator('h2')).toHaveText('五代才助');
       await detail.locator('[data-id=satsuma-mission-1865]').press('Enter');
@@ -109,7 +110,6 @@ for (const [width, height, colorScheme] of [[1280, 900, 'light'], [320, 640, 'da
       await detail.getByRole('button', { name: '五代才助・現場の根拠' }).press('Enter');
       await expect(detail.locator('h2')).toContainText('視察員');
 
-      await page.locator('#limit').selectOption('1868-edo');
       await query.fill('江戸開城');
       await page.locator('#results [data-id=edo-castle-surrender]').press('Enter');
       for (const name of ['天璋院', '静寛院宮']) {

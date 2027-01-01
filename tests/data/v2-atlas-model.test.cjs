@@ -10,7 +10,7 @@ const kinmon = '1864-kinmon';
 const satcho = '1866-satcho';
 const resolve = (kind, id, options = {}) => model.resolve({ sceneId: kinmon, limitId: kinmon, kind, id, ...options });
 
-test('the Satsuma guide keeps all four incidents and their sources separate from the edges', () => {
+test('the Satsuma guide keeps all contemporary incidents and their sources separate from the edges', () => {
   const satsuma = resolve('faction', 'satsuma');
   const first = satsuma.edges.slice(0, 6);
   const conflict = first.find(e => e.target.id === 'choshu');
@@ -20,7 +20,7 @@ test('the Satsuma guide keeps all four incidents and their sources separate from
   assert.ok(first.some(e => e.category === 'member' && satsuma.scene.people.includes(e.target.id)));
   assert.ok(satsuma.edges.every(e => e.target.kind !== 'incident'));
   assert.deepEqual(satsuma.guide.map(i => i.id),
-    ['kinmon-conflict', 'first-choshu-expedition', 'ikedaya', 'shimonoseki-1864']);
+    ['kinmon-conflict', 'first-choshu-expedition', 'ikedaya', 'shimonoseki-1864', 'tenguto-uprising-westward']);
   for (const i of satsuma.guide) {
     assert.equal(i.kind, 'incident');
     assert.ok(i.evidence.sourceIds.length);
@@ -84,14 +84,14 @@ test('the origin identifies the specific incident role even with the same office
   assert.notDeepEqual(ikedaya.origin.evidence, ikedaya.center.evidence);
 });
 
-test('the origin respects incident names and the reading limit on roles', () => {
+test('the origin keeps the incident-specific name and role even with a stale limit', () => {
   const envoy = resolve('person', 'takasugi', { via: 'shimonoseki-1864' });
   assert.equal(envoy.origin.from, '宍戸刑馬');
   assert.equal(envoy.origin.label, '現場');
   assert.equal(envoy.center.title, '高杉晋作');
   const via = 'first-choshu-expedition';
   assert.equal(resolve('person', 'takasugi', { via, limitId: '1865-choshu' }).origin.detail, '恭順後の藩政転換への接続');
-  assert.equal(resolve('person', 'takasugi', { via }).origin.detail, '背景');
+  assert.equal(resolve('person', 'takasugi', { via }).origin.detail, '恭順後の藩政転換への接続');
 });
 
 test('a period and an incident tie retain separate sources and the original incident direction from either endpoint', () => {
@@ -101,7 +101,7 @@ test('a period and an incident tie retain separate sources and the original inci
     const period = pair.find(e => e.category === 'period');
     assert.equal(period.detail, '会津藩預かり');
     assert.equal(period.startId, '1863-joi');
-    assert.equal(period.endId, null);
+    assert.equal(period.endId, '1868-edo');
     const incident = pair.find(e => e.category === 'tie');
     assert.equal(incident.incidentId, 'ikedaya');
     assert.equal(incident.direction, 'forward');
@@ -118,17 +118,17 @@ test('history preserves separate periods and past names while the scene and its 
   assert.equal(history.scene.id, kinmon);
   assert.ok(history.incidents.every(i => i.sceneId === kinmon));
   assert.deepEqual([...new Set(history.guide.map(i => i.sceneId))],
-    [kinmon, satcho, '1865-choshu', '1863-aug18', '1863-joi', '1862-bunkyu', '1858-ansei', '1853-blackships']);
+    [kinmon, '1868-toba', '1867-taisei', '1866-expedition', satcho, '1865-choshu', '1863-aug18', '1863-joi', '1862-bunkyu', '1858-ansei', '1853-blackships']);
   assert.ok(history.guide.some(i => i.id === 'tenguto-uprising-westward'));
   const choshu = resolve('faction', 'choshu', { ...options, sceneId: '1863-aug18' });
   assert.equal(choshu.guide[0].id, 'august18-coup');
   assert.ok(choshu.guide.some(i => i.sceneId === '1865-choshu'));
   const periods = history.edges.filter(e => e.target.id === 'choshu');
   assert.deepEqual(periods.map(e => e.detail), ['敵対', '接近・提携']);
-  const limited = resolve('faction', 'satsuma', { mode: 'history' });
-  assert.ok(!limited.guide.some(i => i.id === 'tenguto-uprising-westward'));
-  assert.equal(limited.edges.filter(e => e.target.id === 'choshu').length, 1);
-  assert.ok(!JSON.stringify(limited).includes('薩長盟約'));
+  assert.deepEqual(resolve('faction', 'satsuma', { mode: 'history' }), history);
+  const current = resolve('faction', 'satsuma');
+  assert.equal(current.edges.filter(e => e.target.id === 'choshu').length, 1);
+  assert.equal(current.edges.find(e => e.target.id === 'choshu').detail, '敵対');
   const later = resolve('person', 'kido', { ...options, sceneId: satcho, via: 'kinmon-conflict' });
   assert.equal(later.origin, null);
   assert.equal(later.center.title, '木戸準一郎');

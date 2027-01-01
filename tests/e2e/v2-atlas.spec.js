@@ -7,13 +7,13 @@ const { join } = require('node:path');
 const crossBrowser = { tag: '@cross-browser' };
 const kinmon = '1864-kinmon';
 const satcho = '1866-satcho';
-const guideIds = ['kinmon-conflict', 'first-choshu-expedition', 'ikedaya', 'shimonoseki-1864'];
+const guideIds = ['kinmon-conflict', 'first-choshu-expedition', 'ikedaya', 'shimonoseki-1864', 'tenguto-uprising-westward'];
 const eventButton = (page, id) => page.locator(`.event-guide [data-id="${id}"]`);
 
 async function openAtlas(page) {
   await page.goto('/preview.html');
   await expect(page.locator('#scene')).toHaveValue(kinmon);
-  await expect(page.locator('#limit')).toHaveValue(kinmon);
+  await expect(page.locator('#limit, [data-advance]')).toHaveCount(0);
   await expect(page.locator('#center')).toContainText('薩摩藩');
 }
 
@@ -42,10 +42,11 @@ async function checkIncidentReturn(page, view) {
   await expect(target).toBeInViewport({ ratio: 1 });
 }
 
-test('the faction guide is separate from every page of relations and exposes all four events and their own sources', async ({ page }) => {
+test('the faction guide is separate from every page of relations and exposes all contemporary events and their own sources', async ({ page }) => {
   await openAtlas(page);
   const guide = page.getByRole('region', { name: /同じ時期の事件/ });
-  await expect(guide).toContainText('薩摩藩の参加の有無を示しません');
+  await expect(guide).not.toContainText('参加の有無');
+  await expect(guide.locator('line,[data-edge]')).toHaveCount(0);
   await expect(page.locator('.pager')).toContainText('1 / 2');
   const direct = [];
   for (let i = 0; i < 2; i++) {
@@ -84,7 +85,7 @@ test('the faction guide is separate from every page of relations and exposes all
     }
   }
   await page.locator('#mode').selectOption('history');
-  await expect(page.locator('#guideTitle')).toContainText('各時点の事件（上限まで）');
+  await expect(page.locator('#guideTitle')).toContainText('各時点の事件');
   await expect(eventButton(page, 'august18-coup')).toContainText('1863');
   await eventButton(page, 'august18-coup').press('Enter');
   await expect(page.locator('#scene')).toHaveValue('1863-aug18');
@@ -106,7 +107,8 @@ for (const view of ['graph', 'list']) {
     await chart.getByRole('button', { name: '桂小五郎・背景の根拠' }).press('Enter');
     const detail = page.locator('#detail');
     await expect(detail).toContainText('進発への慎重論');
-    await expect(detail).toContainText('現場にいたかどうかを示しません');
+    await expect(detail).toContainText('背景');
+    await expect(detail).not.toContainText('現場');
     await checkSources(page, '事件との関係の出典', ['kyoto_kido_1862']);
     await page.goBack();
     await expect(detail.locator('h2')).toHaveText('禁門の変');
@@ -158,7 +160,7 @@ for (const view of ['graph', 'list']) {
   });
 }
 
-test('a person remembers the previous incident only for that visit, within the reading limit', crossBrowser, async ({ page }) => {
+test('a person remembers the previous incident only for the visit from that incident', crossBrowser, async ({ page }) => {
   await openAtlas(page);
   const origin = page.locator('#detail .origin');
   await page.locator('#moreEvents').click();
@@ -181,35 +183,41 @@ test('a person remembers the previous incident only for that visit, within the r
   await expect(origin).toHaveCount(0);
   await page.goBack();
   await expect(origin).toContainText('池田屋事件');
-  await page.locator('#limit').selectOption('1863-aug18');
-  await expect(page.locator('#stage')).not.toContainText(/池田屋事件|禁門の変/);
+  await page.locator('#mode').selectOption('current');
+  await page.locator('#scene').selectOption('1863-aug18');
+  await expect(page.locator('#detail')).not.toContainText(/池田屋事件との関係|禁門の変との関係/);
   await expect(origin).toHaveCount(0);
 });
 
-test('A1/A7: the limit gates both search and the two-scene comparison', crossBrowser, async ({ page }) => {
+test('A1/A7: search covers the timeline without changing the current graph, comparison opens directly', crossBrowser, async ({ page }) => {
   await openAtlas(page);
   const query = page.locator('#query');
   await query.fill('かつらこごろう');
   await expect(page.locator('#results button').filter({ hasText: '桂小五郎' })).toBeVisible();
   await expect(page.locator('#results')).not.toContainText('木戸孝允');
   await query.fill('薩長盟約');
-  await expect(page.locator('#results button').filter({ hasText: '薩長盟約' })).toHaveCount(0);
+  await expect(page.locator('#results [data-id=satcho-agreement]')).toContainText('1866年');
+  await expect(page.locator('#scene')).toHaveValue(kinmon);
+  await expect(page.locator('#network')).toContainText('敵対');
+  await expect(page.locator('#network')).not.toContainText(/接近・提携|薩長盟約/);
   await query.clear();
   await page.locator('#compareTab').click();
   const comparison = page.locator('#comparison');
-  await expect(comparison).toBeVisible();
-  await expect(comparison).not.toContainText(/盟約|接近・提携/);
-  await page.getByRole('button', { name: '上限を1866年まで進める' }).click();
-  await expect(page.locator('#limit')).toHaveValue(satcho);
   await expect(comparison).toBeVisible();
   for (const label of ['禁門の変', '敵対', '薩長盟約', '接近・提携']) await expect(comparison).toContainText(label);
   await page.locator('#earlier').selectOption({ label: '1863年' });
   await expect(comparison.locator('section').first()).toContainText(/1863年.*敵対.*八月十八日の政変/s);
   await expect(comparison.locator('section').last()).toContainText(/1866年.*接近・提携/s);
-  await page.locator('#limit').selectOption(kinmon);
-  await expect(page.locator('#stage')).not.toContainText(/盟約|接近・提携/);
+  await page.locator('#graphTab').click();
+  await expect(page.locator('#scene')).toHaveValue(kinmon);
+  await expect(page.locator('#network')).not.toContainText(/接近・提携/);
   await query.fill('薩長盟約');
-  await expect(page.locator('#results button')).toHaveCount(0);
+  await page.locator('#results [data-id=satcho-agreement]').press('Enter');
+  await expect(page.locator('#scene')).toHaveValue(satcho);
+  await expect(page.locator('#center')).toHaveText('薩長盟約');
+  await page.goBack();
+  await expect(page.locator('#scene')).toHaveValue(kinmon);
+  await expect(page.locator('#network')).toContainText('敵対');
 });
 
 test('A2: the two 1863 scenes and the three 1868 scenes remain selectable separately', async ({ page }) => {
@@ -221,7 +229,6 @@ test('A2: the two 1863 scenes and the three 1868 scenes remain selectable separa
   await expect(scene).toHaveValue('1863-aug18');
   await page.locator('#filter').selectOption('incident');
   await expect(eventButton(page, 'august18-coup')).toHaveText(/八月十八日の政変/);
-  await page.locator('#limit').selectOption('1868-tohoku');
   for (const id of [satcho, '1866-expedition', '1868-toba', '1868-edo', '1868-tohoku']) {
     await scene.selectOption(id);
     await expect(scene).toHaveValue(id);
@@ -288,8 +295,8 @@ for (const width of [320, 390, 768, 1280]) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await openAtlas(page);
       await checkLayout(page, width);
-      await expect(page.locator('.hint')).toContainText(/名前.*中心.*線のラベル.*関係と出典/);
-      await expect(page.locator('.hint')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.hint')).toHaveCount(0);
+      await expect(page.locator('#network .edge').first()).toHaveAccessibleName(/の根拠/);
       await expect(eventButton(page, 'kinmon-conflict')).toBeInViewport({ ratio: 1 });
       await checkKinmon(page, width);
       await page.goBack();
@@ -299,6 +306,8 @@ for (const width of [320, 390, 768, 1280]) {
       for (const view of ['network', 'list']) {
         if (view === 'list') {
           await page.locator('#graphTab').press('Tab');
+          await expect(page.locator('#mapTab')).toBeFocused();
+          await page.keyboard.press('Tab');
           await expect(page.locator('#listTab')).toBeFocused();
           await page.keyboard.press('Enter');
         }
@@ -341,7 +350,7 @@ test('the preview works under the release CSP without changing a saved v1 visit'
   await expect(page.locator('#view-factions')).toBeVisible();
   const before = await page.evaluate(() => ({ ...localStorage }));
   await openAtlas(page);
-  await page.locator('#limit').press('Tab');
+  await page.locator('#mode').press('Tab');
   await expect(eventButton(page, 'kinmon-conflict')).toBeFocused();
   await page.keyboard.press('Enter');
   await page.locator('#network .edge').filter({ hasText: '背景' }).first().click();
@@ -350,7 +359,25 @@ test('the preview works under the release CSP without changing a saved v1 visit'
   await page.locator('#detail .primary').click();
   await expect(page.locator('#detail .origin')).toContainText('進発への慎重論');
   await checkSources(page, '人物の動向の出典', ['kyoto_kido_1862']);
-  await expect(page.locator('body')).not.toContainText(/木戸孝允|西郷隆盛|薩長盟約|薩長同盟/);
+  await expect(page.locator('#detail h2')).toHaveText('桂小五郎');
+  await expect(page.locator('#network')).not.toContainText(/木戸孝允|西郷隆盛|薩長盟約|薩長同盟/);
+  await page.locator('#mapTab').click();
+  await expect(page.locator('.geo .japan').first()).toBeAttached();
   expect(await page.evaluate(() => ({ ...localStorage }))).toEqual(before);
   expect(violations).toEqual([]);
+});
+
+test('long names and dates fit alongside the center and the other controls', async ({ page }) => {
+  for (const [width, scene, kind, id] of [
+    [320, '1862-bunkyu', 'faction', 'foreign-powers'],
+    [390, '1864-kinmon', 'faction', 'foreign-powers'],
+    [768, '1858-ansei', 'incident', 'shogun-succession-1858'],
+    [1024, '1865-choshu', 'incident', 'kameyama-shachu-procurement'],
+    [1280, '1865-choshu', 'person', 'glover']
+  ]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`/preview.html#scene=${scene}&${kind}=${id}`);
+    await expect(page.locator('#scene')).toHaveValue(scene);
+    await checkLayout(page, width);
+  }
 });

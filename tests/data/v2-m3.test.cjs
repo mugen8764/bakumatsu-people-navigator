@@ -65,8 +65,8 @@ test('Harris visits precede the treaty, with no intervening navigation scenes or
   }
   for (const mode of ['current', 'history']) {
     const scope = { sceneId: '1854-treaty', limitId: '1854-treaty', mode };
-    assert.doesNotMatch(JSON.stringify(reading.extract(scope)), /harris|ハリス/);
-    assert.deepEqual(searchReading(reading, 'ハリス', scope), []);
+    assert.equal(reading.extract(scope).people.some(p => p.id === 'harris'), mode === 'history');
+    assert.equal(searchReading(reading, 'ハリス', scope)[0].sceneId, '1858-ansei');
     const atTreaty = reading.extract({ sceneId: '1858-ansei', limitId: '1858-ansei', mode,
       target: { kind: 'person', id: 'harris' } });
     assert.deepEqual(atTreaty.incidents.map(i => i.id), ids);
@@ -88,17 +88,15 @@ test('the Satsuma mission is separate from the main event and from procurement',
   assert.equal(domain.relationsFor(id, index).length, 0);
 });
 
-test('the Kameyama founding is readable before the procurement record and its later endpoint', () => {
+test('the Kameyama record keeps the founding, procurement and subsequent date together', () => {
   const id = 'kameyama-shachu-procurement';
   const available = limitId => reading.extract({ sceneId: '1865-choshu', limitId }).incidents.find(i => i.id === id);
   const founding = available('1865-choshu');
-  assert.equal(founding.title, '亀山社中の結成');
-  assert.equal(founding.date, '1865年');
-  assert.match(founding.summary, /薩摩藩.*支援.*結成/);
-  assert.doesNotMatch(JSON.stringify(founding), /1866|死去|近藤長次郎|調達|小銃/);
-  assert.deepEqual(founding.participants.map(p => p.personId), ['ryoma']);
-  assert.deepEqual(founding.relations, []);
-  assert.deepEqual(founding.evidence.sourceIds, ['nagasaki_shachu_kaientai', 'ndl_kameyama_trade']);
+  assert.deepEqual(founding, available('1866-satcho'));
+  assert.equal(founding.title, data.incidents[id].title);
+  assert.deepEqual(founding.participants.map(p => p.personId), data.incidents[id].participants.map(p => p.personId));
+  assert.deepEqual(founding.evidence.sourceIds, data.incidents[id].evidence.sourceIds);
+  assert.deepEqual(founding.relations.map(r => r.id), data.incidents[id].relations.map(r => r.id));
   assert.match(available('1866-satcho').summary, /薩摩藩.*支援.*結成.*近藤長次郎.*長州藩/);
   assert.deepEqual(available('1866-satcho').date, data.incidents[id].date);
 });

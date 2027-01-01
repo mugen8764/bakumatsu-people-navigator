@@ -26,7 +26,8 @@ async function checkIesada(detail) {
   await expect(detail.locator('h2')).toHaveText('徳川家定');
   const origin = detail.locator('.origin');
   await expect(origin).toContainText(/ハリスの将軍謁見.*1857年12月7日.*第13代将軍/s);
-  await expect(origin).not.toContainText(/死去|継嗣/);
+  // A collapsed source locator may cover multiple years of the biography.
+  await expect(origin).not.toContainText(/死去|継嗣/, { useInnerText: true });
   await checkEvidence(origin, audience.participants.find(p => p.personId === 'iesada').evidence);
 }
 
@@ -41,8 +42,6 @@ for (const [width, height, colorScheme] of [[1280, 900, 'light'], [320, 640, 'da
 
     test('a contemporary event stays in the guide without becoming a turning point for Choshu', crossBrowser, async ({ page }) => {
       const detail = page.locator('#detail');
-      const limit = page.locator('#limit');
-      await limit.selectOption('1865-choshu');
       await page.locator('#scene').selectOption('1865-choshu');
       await expect(detail.locator('h2')).toHaveText('薩摩藩');
       await expect(detail).toContainText(/転換点.*薩英戦争/s);
@@ -50,8 +49,8 @@ for (const [width, height, colorScheme] of [[1280, 900, 'light'], [320, 640, 'da
 
       await page.locator('#network [data-id=choshu]').click();
       await page.locator('#filter').selectOption('incident');
-      for (const upper of ['1865-choshu', '1869-hakodate']) {
-        await limit.selectOption(upper);
+      for (const mode of ['current', 'history']) {
+        await page.locator('#mode').selectOption(mode);
         await expect(page.locator('#scene')).toHaveValue('1865-choshu');
         await expect(detail.locator('h2')).toHaveText('長州藩');
         await expect(page.locator('.event-guide [data-id=satsuma-mission-1865]')).toBeVisible();
@@ -60,15 +59,12 @@ for (const [width, height, colorScheme] of [[1280, 900, 'light'], [320, 640, 'da
     });
 
     test('search by a familiar name or reading opens the person under their name at the selected scene', crossBrowser, async ({ page }) => {
-      const limit = page.locator('#limit');
       await page.locator('#query').fill('五代友厚');
-      await expect(page.locator('#results button')).toHaveCount(0);
-      await limit.selectOption('1865-choshu');
+      await expect(page.locator('#results [data-id=godai-tomoatsu]')).toContainText('1865年');
       for (const term of ['五代友厚', 'ごだい']) {
         await findPerson(page, term, '五代才助');
         await expect(page.locator('#scene')).toHaveValue('1865-choshu');
       }
-      await limit.selectOption('1868-edo');
       await page.locator('#query').fill('江戸開城');
       await page.locator('#results [data-id=edo-castle-surrender]').click();
       await findPerson(page, '和宮', '静寛院宮');
@@ -77,7 +73,7 @@ for (const [width, height, colorScheme] of [[1280, 900, 'light'], [320, 640, 'da
 
     test('both paths from Harris to Iesada preserve the audience and distinguish its sources', crossBrowser, async ({ page }) => {
       const detail = page.locator('#detail');
-      await page.locator('#limit').selectOption('1858-ansei');
+      await page.locator('#scene').selectOption('1858-ansei');
       await findPerson(page, 'タウンゼント・ハリス', 'ハリス');
       await page.locator('#listTab').click();
       const row = page.locator('#list .entry').filter({ has: page.locator('[data-id=iesada]') });
@@ -94,9 +90,9 @@ for (const [width, height, colorScheme] of [[1280, 900, 'light'], [320, 640, 'da
       await checkEvidence(detail, audience.relations.find(r => r.id === 'audience-harris-iesada').evidence);
       await detail.getByRole('button', { name: '徳川家定を中心に' }).press('Enter');
       await checkIesada(detail);
-      await page.locator('#limit').selectOption('1854-treaty');
+      await page.locator('#scene').selectOption('1854-treaty');
       await expect(detail.locator('.origin')).toHaveCount(0);
-      await expect(page.locator('#stage')).not.toContainText(/ハリス|将軍謁見/);
+      await expect(page.locator('#list')).not.toContainText(/ハリス|将軍謁見/);
     });
   });
 }

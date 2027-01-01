@@ -24,7 +24,7 @@ test('A3: search uses the names and readings in the matching scene, without merg
     assert.deepEqual(found.map(item => [item.id, item.title, item.sceneId]), [['kido', '桂小五郎', kinmon]]);
   }
   const later = search('木戸準一郎', { limitId: satcho });
-  assert.deepEqual(later.map(item => [item.id, item.title, item.sceneId]), [['kido', '木戸準一郎', satcho]]);
+  assert.deepEqual(later.map(item => [item.id, item.title, item.sceneId]), [['kido', '桂小五郎', kinmon]]);
 });
 
 test('the full timeline finds each person by registered name and reading', () => {
@@ -49,28 +49,31 @@ test('approved search names find the person under the name used at the selected 
       assert.deepEqual([first.kind, first.id, first.title, first.sceneId], ['person', id, display, sceneId], query);
     }
   }
-  assert.deepEqual(search('五代友厚'), []);
-  assert.deepEqual(search('はりす', { sceneId: '1854-treaty', limitId: '1854-treaty' }), []);
+  assert.equal(search('五代友厚')[0].sceneId, '1865-choshu');
+  assert.equal(search('はりす', { sceneId: '1854-treaty', limitId: '1854-treaty' })[0].sceneId, '1858-ansei');
   assert.equal(search('和宮')[0].title, '和宮');
 });
 
-test('incident suggestions use the visible event date, including dates shortened by the limit', () => {
+test('incident suggestions always use the original date, including multi-year records', () => {
   const incidents = search('ハリス').filter(item => item.kind === 'incident');
   assert.deepEqual(incidents.map(item => item.date.slice(0, 5)), ['1856年', '1857年', '1858年']);
   assert.ok(incidents.every(item => item.sceneId === '1858-ansei'));
   const shachu = limitId => search('亀山社中', { limitId }).find(item => item.id === 'kameyama-shachu-procurement');
-  assert.equal(shachu('1865-choshu').date, '1865年');
+  assert.equal(shachu('1865-choshu').date, data.incidents['kameyama-shachu-procurement'].date);
   assert.match(shachu(satcho).date, /1866年/);
 });
 
-test('A7: moving the limit back removes later names, roles, events and search-only aliases', () => {
+test('A7: all dates, name variants and offices are searchable with a stale or unknown limit', () => {
   for (const mode of ['current', 'history']) {
     assert.equal(search('薩長盟約', { limitId: satcho, mode })[0].sceneId, satcho);
     for (const query of ['薩長盟約', '木戸準一郎', 'きどたかよし', '川路利良', '学兵隊長', '人斬り以蔵']) {
-      assert.deepEqual(search(query, { mode }), [], query);
+      const results = search(query, { mode });
+      assert.ok(results.length, query);
+      assert.deepEqual(search(query, { mode, limitId: 'invalid' }), results);
+      assert.ok(results.every(m => data.scenes.some(s => s.id === m.sceneId)));
     }
   }
-  assert.deepEqual(search('八月十八日の政変', { sceneId: '1863-joi', limitId: '1863-joi' }), []);
+  assert.equal(search('八月十八日の政変', { sceneId: '1863-joi', limitId: '1863-joi' })[0].sceneId, '1863-aug18');
   assert.equal(search('八月十八日の政変')[0].sceneId, '1863-aug18');
 });
 

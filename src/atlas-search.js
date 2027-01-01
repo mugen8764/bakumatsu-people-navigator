@@ -6,12 +6,10 @@
   'use strict';
   const { normalise } = search;
 
-  // Queries may move to another scene within the limit. An empty query lists
-  // only the chosen scope. Search terms never replace the name at that scene.
-  function searchReading(reading, query, { sceneId, limitId, mode = 'current' }) {
+  // A query can reach any date, but only selecting a result changes the scene.
+  function searchReading(reading, query, { sceneId, mode = 'current' }) {
     const needle = normalise(query);
-    const scope = needle && mode === 'current' ? 'history' : mode;
-    const { people, factions, incidents } = reading.extract({ sceneId, limitId, mode: scope });
+    const { people, factions, incidents, scenes } = reading.extract({ sceneId, mode: needle ? 'history' : mode });
     const matches = new Map();
     function add(kind, item, title, terms = [], role = null) {
       const names = [title, ...terms].map(normalise);
@@ -28,7 +26,7 @@
       matches.set(key, result);
     }
     for (const person of people) {
-      const terms = needle ? [...person.readings, ...reading.searchTerms(person.id, person.sceneId, limitId)] : [];
+      const terms = needle ? [...person.readings, ...reading.searchTerms(person.id, person.sceneId)] : [];
       add('person', person, person.display, terms, person.role);
     }
     for (const faction of factions) add(faction.kind, faction, faction.name);
@@ -43,6 +41,9 @@
           add('incident', incident, incident.title, [p.displayName], p.displayName);
         }
       }
+    }
+    for (const scene of scenes || []) {
+      add('event', { id: scene.event, sceneId: scene.id }, scene.title);
     }
     return [...matches.values()].sort((a, b) => a.rank - b.rank
       || Number(b.sceneId === sceneId) - Number(a.sceneId === sceneId))

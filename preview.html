@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>関係図の試作｜幕末人物・勢力ナビ</title>
+  <title>関係図と地図の試作｜幕末人物・勢力ナビ</title>
   <link rel="icon" href="favicon.svg">
   <link rel="stylesheet" href="src/atlas.css">
 </head>
@@ -13,6 +13,7 @@
     <h1><svg viewBox="0 0 50 50" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="25" cy="25" r="22"/><path d="M25 3v44M3 25h44M9 9l32 32M41 9 9 41"/><circle cx="25" cy="25" r="9" fill="currentColor"/><circle cx="25" cy="25" r="4" fill="var(--paper)" stroke="none"/></svg>幕末人物・勢力ナビ<span>試作</span></h1>
     <nav aria-label="表示">
       <button id="graphTab" data-view="graph"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 11 7-5M8 13l7 5M18 8v8"/></svg>関係図</button>
+      <button id="mapTab" data-view="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>地図</button>
       <button id="listTab" data-view="list"><svg viewBox="0 0 24 24"><path d="M3 5h2m3 0h13M3 12h2m3 0h13M3 19h2m3 0h13"/></svg>一覧</button>
       <button id="compareTab" data-view="compare"><svg viewBox="0 0 24 24"><path d="M12 2v20M8 6H3v12h5zm8 0h5v12h-5z"/></svg>薩長比較</button>
     </nav>
@@ -28,8 +29,8 @@
       <select id="filter" aria-label="図と一覧の絞り込み">
         <option value="all">すべての関係</option><option value="person">人物</option><option value="faction">勢力</option><option value="incident">事件</option><option value="field">活動分野</option>
       </select>
-      <select id="mode" aria-label="表示範囲"><option value="current">この時点</option><option value="history">上限までの履歴</option></select>
-      <label class="limit">閲覧上限<select id="limit"></select></label>
+      <select id="mode" aria-label="表示範囲"><option value="current">この時点</option><option value="history">全期間の履歴</option></select>
+      <button id="returnMap" class="restore-map" hidden></button>
     </div>
     <div id="stage"></div>
     <p id="notice" role="status"></p>
@@ -43,6 +44,10 @@
   <script src="src/atlas-model.js"></script>
   <script src="src/renderers/relations.js"></script>
   <script src="src/renderers/atlas.js"></script>
+  <script id="coastline" type="application/octet-stream" data-src="map-data.js"></script>
+  <script src="src/map.js"></script>
+  <script src="src/atlas-state.js"></script>
+  <script src="src/atlas-map.js"></script>
   <script src="src/atlas.js"></script>
 </body>
 </html>

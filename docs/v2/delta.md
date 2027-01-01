@@ -1,5 +1,7 @@
 # M3 差分81件の照合台帳
 
+この表の閲覧上限に関する記述は当時の仕様。現在の試作は[時点と全期間検索の規則](reading.md)を適用する。
+
 [元の照合表](https://github.com/mugen8764/bakumatsu-people-navigator/blob/0ec1606627ccc220b3b60aca7f91dc3b4cb7022b/docs/v2/delta.md)（基準 1.0.141）と [#112 の一次案](https://github.com/mugen8764/bakumatsu-people-navigator/issues/112) を2026年12月19日に照合。採否の変更はない。「線」の両端は元の語順を保ち、矢印の向きや直接の接触を意味しない。
 
 | 分類 | 採用 | 統合 | 保留 | 不採用 | 計 |
