@@ -103,6 +103,37 @@ test('historical periods do not change the current detail or move March episodes
   await expect(detail).not.toContainText('甲陽鎮撫隊から流山へ', { useInnerText: true });
 });
 
+test('the Sunpu meeting links to the March actors and restores the January selection', cross, async ({ page }) => {
+  for (const mode of ['current', 'history']) {
+    const january = preview + 'scene=1868-toba&view=list&mode=' + mode + '&person=';
+    await page.goto(january + 'saigo');
+    const entry = page.locator('#list .entry').filter({ hasText: '駿府会談' });
+    const detail = page.locator('#detail .detail-body');
+    const scene = page.locator('#scene');
+    await expect(entry.locator('.node')).toContainText('山岡鉄舟');
+    await entry.locator('.edge').click();
+    await expect(scene).toHaveValue('1868-toba');
+    await expect(detail).toContainText(/3月〜5月.*駿府会談.*山岡鉄舟.*西郷隆盛/s);
+    await detail.locator('.primary').click();
+    await expect(scene).toHaveValue('1868-edo');
+    await expect(page.locator('#detail h2')).toHaveText('山岡鉄舟');
+    await expect(detail).toContainText('旧幕府側使者');
+    await page.goBack();
+    await expect(detail.locator('h2')).toHaveText('駿府会談');
+    await page.goBack();
+    await expect(scene).toHaveValue('1868-toba');
+    await expect(page.locator('#mode')).toHaveValue(mode);
+    await expect(page.locator('#detail h2')).toHaveText('西郷隆盛');
+    await page.goto(january + 'yamaoka');
+    await expect(page.locator('#detail h2')).toHaveText('山岡鉄太郎');
+    await entry.locator('.edge').click();
+    await expect(detail).toContainText(/駿府会談.*山岡鉄舟.*西郷隆盛/s);
+    await detail.locator('.primary').click();
+    await expect(scene).toHaveValue('1868-edo');
+    await expect(page.locator('#detail h2')).toHaveText('西郷隆盛');
+  }
+});
+
 test('origin, status and disputed roles stay recognizable at each entry point', async ({ page }) => {
   await page.goto(preview + 'scene=1866-satcho&incident=satcho-agreement');
   await page.locator('#network [data-id=ryoma]').click();

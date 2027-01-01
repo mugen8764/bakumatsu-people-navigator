@@ -126,14 +126,16 @@
         // Use the selected scene inside the period, otherwise its nearest recorded end.
         const index = Math.max(r.start, Math.min(selected, r.end ?? selected));
         const when = history.scenes[index].id;
+        // An episode within the period has its own date. Use that date for
+        // both names and links without changing the period or selected scene.
+        const episodeId = personal && edoEpisodes.has(r.label) ? '1868-edo' : null;
         const endpoint = value => personal
-          ? personNode(scope.people.find(p => p.id === value && p.sceneId === when))
+          ? personNode(history.people.find(p => p.id === value && p.sceneId === (episodeId || when)))
           : factionNode(scope.factions.find(f => f.id === factionIds[value] && f.sceneId === when));
         const a = endpoint(r.a);
         const b = endpoint(r.b);
         const phase = phases.get(r.label);
         const pointLabel = phase && index < order.get(phase[0]) ? phase[1] : r.label;
-        const episodeId = edoEpisodes.has(r.label) ? '1868-edo' : null;
         edges.push({
           target: a.id === id ? b : a, category: 'period', sceneId: when,
           startId: history.scenes[r.start].id, endId: history.scenes[r.end]?.id ?? null,

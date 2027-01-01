@@ -188,5 +188,21 @@ test('current labels are independent of period labels and January is distinct fr
     const talks = yamaoka.edges.find(e => e.detail === '駿府会談');
     assert.equal(talks.startId, '1868-toba');
     assert.equal(talks.episodeId, '1868-edo');
+    assert.equal(yamaoka.center.title, '山岡鉄太郎');
+    assert.equal(talks.from, '山岡鉄舟');
+    for (const [a, b, label] of [
+      ['katsu', 'yamaoka', '江戸開城の事前交渉'],
+      ['yamaoka', 'saigo', '駿府会談'],
+      ['tenshoin', 'saigo', '徳川家への寛典嘆願'],
+      ['kondo', 'hijikata', '甲陽鎮撫隊から流山へ']
+    ]) {
+      for (const [person, other] of [[a, b], [b, a]]) {
+        const january = resolve('person', person, { sceneId: '1868-toba', mode });
+        const episode = january.edges.find(e => e.detail === label);
+        assert.equal(episode.sceneId, '1868-toba');
+        assert.equal(episode.endId, '1868-edo');
+        assert.deepEqual(episode.target, resolve('person', other, { sceneId: '1868-edo' }).center);
+      }
+    }
   }
 });
