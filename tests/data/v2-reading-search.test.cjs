@@ -103,3 +103,14 @@ test('only the projected role is searchable, never unreviewed narrative fields',
   person.role = null;
   assert.deepEqual(find('守護職'), []);
 });
+
+test('every registered faction and field alias reaches the same public name', () => {
+  for (const [name, value] of Object.entries(data.factions)) {
+    for (const alias of value.aliases || []) {
+      const match = search(alias).find(item => item.id === factions[name]);
+      assert.equal(match?.title, name, alias);
+      assert.equal(match?.kind, value.kind || 'faction');
+    }
+  }
+  assert.equal(search('鹿児島藩')[0].sceneId, kinmon);
+});

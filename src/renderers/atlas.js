@@ -2,7 +2,8 @@
   'use strict';
   const esc = root.BM_SEARCH.escapeHtml;
   const kindLabel = { person: '人物', faction: '勢力', field: '活動分野', incident: '事件', event: '主要事件' };
-  const categories = { period: '期間関係', member: '所属', field: '活動分野', tie: '事件内の関係' };
+  const { affiliationLabels } = root.BM_ATLAS_MODEL;
+  const categories = { ...affiliationLabels, period: '期間関係', tie: '事件内の関係' };
   const legendLabels = { cooperation: '協力', conflict: '対立' };
   const arrow = { forward: ' → ', both: ' ↔ ', none: ' ― ' };
   const tone = edge => edge.involvement || root.BM_RENDER_RELATIONS.relationClass(
@@ -193,7 +194,7 @@
       for (const edge of links) {
         const type = tone(edge);
         if (type === 'organization' || type === 'personal') {
-          general.add(edge.category === 'member' || edge.category === 'field' ? edge.label : '関係');
+          general.add(affiliationLabels[edge.category] || '関係');
           types.set('personal', [...general].join('・'));
         } else types.set(type, edge.involvement ? edge.label : legendLabels[type]);
       }
@@ -202,22 +203,20 @@
         ${state.view === 'graph' && pages > 1 ? `<div class="pager"><button data-page="${(page+pages-1)%pages}" aria-label="前の関係">‹</button>${page+1} / ${pages}<button data-page="${(page+1)%pages}" aria-label="次の関係">›</button></div>` : `<span>${links.length}件</span>`}</div>`;
       const empty = guide.length ? '' : `<div class="empty">該当する記録はありません。${state.filter !== 'all' ? '<button data-reset>絞り込みを解除</button>' : ''}</div>`;
       const selected = view.edges[state.edge];
-      function periodLabel(e) {
-        if (state.mode === 'history' || e.category !== 'period') return e.detail;
-        // Long-lived ties may be named after several successive developments.
-        // Use only the earlier part of the registered label at the first stage.
-        const early = {
-          '交渉・条約': ['1854-treaty', '交渉'], '協力から対立': ['1858-ansei', '協力'],
-          '勅許・公武合体': ['1862-bunkyu', '勅許'], '接近・提携': ['1866-satcho', '接近'],
-          '鳥羽・伏見から会津戦争': ['1868-tohoku', '鳥羽・伏見'],
-          '国書受領・条約交渉': ['1854-treaty', '国書受領'],
-          '将軍家の継承競争と補佐': ['1862-bunkyu', '将軍家の継承競争'],
-          '公武合体の婚姻': ['1862-bunkyu', '婚姻の申入れ']
-        }[e.detail];
-        return early && data.scenes.findIndex(s => s.id === e.sceneId) < data.scenes.findIndex(s => s.id === early[0]) ? early[1] : e.detail;
-      }
-      const edgeLabel = e => e.category === 'period' && (e.target.kind === 'faction' || e.detail === '公武合体の婚姻') && periodLabel(e) !== e.detail ? periodLabel(e) : e.label;
+      const periodLabel = e => state.mode === 'history' ? e.detail : e.pointLabel || e.detail;
+      const laterEpisode = e => e.episodeId && e.episodeId !== e.sceneId;
+      const episodeDate = e => {
+        const episode = scenes.get(e.episodeId);
+        return episode.year + '年 ' + esc(episode.date);
+      };
+      const edgeLabel = e => {
+        if (laterEpisode(e)) return '期間関係';
+        if (e.category === 'period' && (e.target.kind === 'faction' || e.detail === '公武合体の婚姻')
+          && periodLabel(e) !== e.detail) return periodLabel(e);
+        return e.label;
+      };
       const edgeDate = e => {
+        if (e.episodeId) return episodeDate(e);
         if (e.startId && state.mode === 'history') {
           const from = scenes.get(e.startId).year;
           const to = scenes.get(e.endId)?.year;
@@ -256,8 +255,8 @@
       }
 
       const list = () => `<div id="list"><h2>${esc(center.title)}の関係</h2>${links.map(e =>
-        `<div class="entry">${nodeButton(e)}<div><small>${e.involvement ? sample(e.involvement, e.label) : categories[e.category]}　${incidentDate(e) ? esc(incidentDate(e)) : stamp(e.sceneId)}</small>
-        <p>${esc(periodLabel(e))}</p></div>${edgeButton(e)}</div>`).join('')}</div>`;
+        `<div class="entry">${nodeButton(e)}<div><small>${e.involvement ? sample(e.involvement, e.label) : categories[e.category]}　${e.episodeId ? episodeDate(e) : incidentDate(e) ? esc(incidentDate(e)) : stamp(e.sceneId)}</small>
+        <p>${esc(periodLabel(e))} ${warning(e.evidence)}</p></div>${edgeButton(e)}</div>`).join('')}</div>`;
 
       function roleLabel(e) {
         return `${sample(e.involvement, e.label)}${e.side ? ' ・ ' + esc(e.side) : ''}`;
@@ -267,7 +266,7 @@
         const date = e.startId ? stamp(e.startId) + (!e.endId || e.endId === e.startId ? '' : ' 〜 ' + stamp(e.endId)) : stamp(e.sceneId);
         const incident = e.incident;
         return `<button class="text" data-center>‹ ${esc(center.title)}の詳細へ</button>
-          <div class="detail-body">${e.involvement ? roleLabel(e) : tag(categories[e.category])}<h2>${esc(periodLabel(e))}</h2>
+          <div class="detail-body">${e.involvement ? roleLabel(e) : tag(categories[e.category])}${e.episodeId ? `<small>　${episodeDate(e)}の時点</small>` : ''}<h2>${esc(periodLabel(e))}</h2>
           <p>${relation(e.from,e.to,e.direction)}</p>
           ${incident ? `<small>${esc(incident.date)}</small><p>${esc(incident.title)}</p>` : `<small>${date}</small>`}
           ${evidence(e.evidence, e.involvement ? '事件との関係の出典' : '出典を見る')}<button class="primary" ${go(e.target, e.incidentId)}>${esc(e.target.title)}を中心に</button></div>`;
@@ -277,7 +276,7 @@
         const event = incidents.find(i => center.kind === 'incident' && i.id === center.id);
         const group = factions.find(f => f.id === center.factionId);
         const name = id => event.participants.find(p => p.personId === id).displayName;
-        const peers = view.edges.filter(e => e.category === 'period' && e.sceneId === scene.id);
+        const peers = view.edges.filter(e => e.category === 'period' && e.sceneId === scene.id && !laterEpisode(e));
         const relevant = center.kind === 'person' ? incidents.filter(i => i.participants.some(p => p.personId === center.id)) : [];
         const ties = event ? event.relations.map(r => `<article><b>${relation(name(r.aPersonId),name(r.bPersonId),r.direction)}</b>
           <p>${esc(r.label)}</p>${evidence(r.evidence, '関係の出典')}</article>`).join('') : '';
@@ -298,8 +297,8 @@
             ${evidence(origin.evidence, '事件との関係の出典')}</section>
             <h3>${scene.year}年の動向</h3>` : group ? `<h3>${scene.year}年の動向</h3>`
             : `<small>${esc(center.date || scene.year + '年　' + scene.era + ' ' + scene.date)}</small>`}
-          ${group ? `<p>${group.kind === 'field' ? '活動分野' : '所属'}　${esc(group.name)}</p>` : ''}
-          ${center.role ? `<p>${esc(center.role)}</p>` : ''}
+          ${group ? `<p>${affiliationLabels[center.affiliation]}　${esc(group.name)}</p>` : ''}
+          ${center.role && center.role + '。' !== excerpt ? `<p>${esc(center.role)}</p>` : ''}
           ${rest ? `<p>${esc(rest)}</p>` : ''}
           ${event ? evidence(center.evidence, '事件の出典') : ''}
           ${incidentPath()}
@@ -309,9 +308,9 @@
             <button class="primary" ${go(focusIncident)}>${esc(focusIncident.title)}を開く　›</button>${evidence(focusIncident.evidence, '事件の出典')}` : ''}
           ${center.introEvidence ? evidence(center.evidence, group ? '人物の動向の出典' : 'この時点の出典') : ''}
           ${peers.length ? '<h3>この時点の関係</h3>' + peers.map(e =>
-            `<button class="link-row" data-edge="${view.edges.indexOf(e)}">${esc(e.target.title)}<span class="${tone(e)}">${esc(periodLabel(e))} ›</span></button>`).join('') : ''}
+            `<button class="link-row" data-edge="${view.edges.indexOf(e)}">${esc(e.target.title)}<span class="${tone(e)}">${esc(e.pointLabel)} ›</span></button>`).join('') : ''}
           ${members.length ? `<h3>${scene.year}年の人物</h3>${members.map(p =>
-            `<button class="link-row member" ${go({ ...p, kind: 'person' })}>${esc(p.display)}<span>${esc(p.role)} ›</span></button>`).join('')}` : ''}
+            `<button class="link-row member" ${go({ ...p, kind: 'person' })}>${esc(p.display)}${p.affiliation === 'origin' ? '（出身）' : p.affiliation === 'related' ? '（関連）' : ''}<span>${esc(p.role)} ${warning(p.evidence)} ›</span></button>`).join('')}` : ''}
           ${event ? `<h3>事件での役割</h3>${view.edges.map((e,i) =>
             `<div class="link-row role-row">
               <button ${nodeAction(e)}>${esc(e.target.title)}</button>

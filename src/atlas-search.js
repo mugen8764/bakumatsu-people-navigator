@@ -23,13 +23,14 @@
       if (previous && (previous.rank < rank || (previous.rank === rank && previous.sceneId === sceneId))) return;
       const result = { kind, id: item.id, sceneId: item.sceneId, title, role, rank };
       if (kind === 'incident') result.date = item.date;
+      if (item.evidence && item.evidence.reviewStatus !== 'verified') result.reviewStatus = item.evidence.reviewStatus;
       matches.set(key, result);
     }
     for (const person of people) {
       const terms = needle ? [...person.readings, ...reading.searchTerms(person.id, person.sceneId)] : [];
       add('person', person, person.display, terms, person.role);
     }
-    for (const faction of factions) add(faction.kind, faction, faction.name);
+    for (const faction of factions) add(faction.kind, faction, faction.name, needle ? reading.factionTerms(faction.id) : []);
     for (const incident of incidents) {
       add('incident', incident, incident.title);
       if (!needle) continue;

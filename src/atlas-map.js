@@ -49,6 +49,46 @@
   const within = ([lon, lat], p) => lon >= p.lonMin && lon <= p.lonMax && lat >= p.latMin && lat <= p.latMax;
   const label = p => names[p.type] + (p.personal && p.type !== 'personal' ? '・人物ゆかりの地' : '');
 
+  // The shared map lays out the text. These controls have their own padding
+  // and hit area, and zoom can leave several long names against the same edge.
+  function fitButtons(points, labels, width, height) {
+    const compact = width < 320;
+    const rectangles = [
+      { left: 0, top: 0, right: 44, bottom: 60 },
+      { left: width - 92, top: height - 25, right: width, bottom: height }
+    ];
+    const pins = points.map(p => ({ left: p.x - 7, top: p.y - 7, right: p.x + 7, bottom: p.y + 7 }));
+    const overlaps = (a, b) => a.left < b.right + 2 && a.right + 2 > b.left
+      && a.top < b.bottom + 2 && a.bottom + 2 > b.top;
+    const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
+    return labels.map((label, i) => {
+      const p = points[i];
+      const w = Math.max(24, label.box.right - label.box.left + (compact ? 4 : 12));
+      function candidate(x, y) {
+        const left = clamp(x, 4, width - w - 4), top = clamp(y, 4, height - 28);
+        const rect = { left, top, right: left + w, bottom: top + 24 };
+        const endX = clamp(p.x, left, rect.right), endY = clamp(p.y, top, rect.bottom);
+        const score = rectangles.filter(b => overlaps(rect, b)).length * 1e6
+          + pins.filter(b => overlaps(rect, b)).length * 1e4 + Math.hypot(p.x - endX, p.y - endY);
+        return { rect, endX, endY, score };
+      }
+      let best = candidate(label.box.left - (compact ? 2 : 6), label.box.top - 1);
+      if (best.score >= 1e4) {
+        for (const left of [p.x + 12, p.x - w - 12, p.x - w / 2, 4, width - w - 4]) {
+          for (let top = 4; top <= height - 28; top += 8) {
+            const option = candidate(left, top);
+            if (option.score < best.score) best = option;
+          }
+        }
+      }
+      const { rect, endX, endY } = best;
+      rectangles.push(rect);
+      const angle = Math.atan2(endY - p.y, endX - p.x);
+      return { ...p, box: rect, leader: { x1: p.x + 7 * Math.cos(angle), y1: p.y + 7 * Math.sin(angle),
+        x2: endX, y2: endY } };
+    });
+  }
+
   function createMapPanel(data, renderer, stage) {
     const { escapeHtml: esc } = root.BM_SEARCH;
     const { layoutMapLabels, projectMapCoord, mapViewBoxForPoint } = root.BM_MAP_VIEW || {};
@@ -102,11 +142,7 @@
       const dy = (h - box.height * scale) / 2 - box.y * scale;
       const visible = points.map(p => ({ ...p, x: dx + p.x * scale, y: dy + p.y * scale }))
         .filter(p => p.x >= 8 && p.x <= w - 8 && p.y >= 8 && p.y <= h - 8);
-      // The shared layout already allows a 4px label gap. On larger
-      // canvases reserve one more full-width character for wider controls.
-      const compact = w < 320;
-      const padded = visible.map(p => ({ ...p, name: p.name.padEnd(2, '　') + (compact ? '' : '　') }));
-      const labels = layoutMapLabels(padded, { width: w, height: h });
+      const labels = fitButtons(visible, layoutMapLabels(visible, { width: w, height: h }), w, h);
       // Pointer targets can overlap in Kyoto and other dense areas. Choose
       // the nearest registered point without moving any geographic coordinates.
       const markers = visible.map((p, i) => {
@@ -120,9 +156,9 @@
             `<rect x="${p.x - 5}" y="${p.y - 5}" width="10" height="10" transform="rotate(45 ${p.x} ${p.y})"/>`}
           <circle data-place="${esc(p.id)}" class="hit" cx="${p.x}" cy="${p.y}" r="12"/></g>`;
       }).join('');
-      const buttons = labels.map(l => `<button class="map-label ${l.type}${compact ? ' narrow' : ''}" data-place="${esc(l.id)}"
+      const buttons = labels.map(l => `<button class="map-label ${l.type}${w < 320 ? ' narrow' : ''}" data-place="${esc(l.id)}"
         aria-pressed="${place === l.id}" aria-label="${esc(l.name)}（${label(l)}）を選択"
-        style="left:${l.box.left - (compact ? 2 : 0)}px;top:${l.box.top - 1}px">${esc(l.name.trimEnd())}</button>`).join('');
+        style="left:${l.box.left}px;top:${l.box.top}px">${esc(l.name)}</button>`).join('');
       figure.onclick = e => {
         if (!e.target.matches('.hit')) return;
         const { left, top } = figure.getBoundingClientRect();
@@ -166,9 +202,9 @@
           <div class="map-frame">
             <div id="geography"><p role="status">地図を読み込んでいます…</p></div>
             <span class="compass" aria-hidden="true">N</span><small class="map-credit">Natural Earth</small>
-            <button id="resetMap" hidden>日本全図</button>
           </div>
-          <div class="map-legend"></div>
+          <div class="map-footer"><div class="map-legend"></div>
+            <button id="resetMap" hidden>日本全図</button></div>
         </section>
         <div id="mapStory" class="panel"></div>
         <section id="mapPlaces" class="panel" aria-label="地点一覧"></section>

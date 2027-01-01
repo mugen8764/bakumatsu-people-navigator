@@ -46,7 +46,9 @@ test('each public detail begins with its own short introduction, dated name and 
         const status = { verified: '出典確認済み', disputed: '諸説あり', needs_review: '出典校正中' }[raw.evidence.reviewStatus];
         const name = detail.querySelector('h2')?.textContent;
         const sentences = introduction.split('。').filter(Boolean);
-        if (name !== title || !introduction || sentences.length > 2 ||
+        const repeated = [...detail.querySelectorAll('.detail-body > p:not(.intro)')]
+          .some(p => p.textContent.replace(/。$/, '') === introduction.replace(/。$/, ''));
+        if (name !== title || !introduction || sentences.length > 2 || repeated ||
             !description.startsWith(introduction.replace(/（\d{4}(〜\d{4})?年）/g, '').replace(/。$/, '')) ||
             !ev.textContent.includes(status) || JSON.stringify(urls) !== JSON.stringify(expected) ||
             detail.textContent.includes(marker) || /undefined|null/.test(detail.textContent)) {

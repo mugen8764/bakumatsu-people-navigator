@@ -38,6 +38,17 @@
         ...aliases.flatMap(name => readingKanasFor(person, name))];
     }
 
+    const factionTerms = id => data.factions[names.get(id)]?.aliases || [];
+
+    function affiliation(status) {
+      if (factionKind(status.faction) === 'field') return 'field';
+      if (status.factionRelation === 'origin') return 'origin';
+      // Two records describe a departure without an explicit origin flag.
+      // Keep the link without asserting continued membership or birth there.
+      if (['脱藩して江戸へ', '薩摩脱藩者・桜田門外の襲撃に参加'].includes(status.role)) return 'related';
+      return 'member';
+    }
+
     function extract({ sceneId, mode = 'current', target }) {
       const at = indexOf(sceneId);
       const history = mode === 'history';
@@ -78,7 +89,8 @@
           present.add(status.faction);
           if ((personId && person.id !== personId) || (faction && status.faction !== faction)) continue;
           result.people.push({ id: person.id, display: status.display, readings: readingKanasFor(person, status.display),
-            role: status.role, sceneId: current.id, factionId: factionIds[status.faction], evidence: evidence(status),
+            role: status.role, sceneId: current.id, factionId: factionIds[status.faction],
+            affiliation: affiliation(status), evidence: evidence(status),
             intro: person.oneLine, introEvidence: evidence(person) });
         }
         for (const r of domain.activeFactionRelations(index)) {
@@ -121,7 +133,7 @@
       const path = paths.find(ids => ids.includes(id)) || [];
       return path.map(key => incidents.find(i => i.id === key)).filter(Boolean);
     }
-    return { scenes, extract, yearOptions, searchTerms, incidentPath };
+    return { scenes, extract, yearOptions, searchTerms, factionTerms, incidentPath };
   }
   return { createReading };
 }));

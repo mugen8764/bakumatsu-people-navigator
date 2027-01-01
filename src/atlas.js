@@ -26,6 +26,11 @@
   const duration = 8000;
   let timer = null;
   let deadline;
+  // popstate runs after the destination is active. Keep any uncommitted
+  // fraction against the entry being left, never on the destination.
+  const interrupted = new Map();
+  let entryId;
+  let sequence = 0;
   const last = () => index(state.sceneId) === scenes.length - 1;
 
   function closeResults() {
@@ -78,8 +83,11 @@
     }
     $('#notice').textContent = old !== state.id && state.kind === 'person' ? '選んだ対象の記録がないため、主要人物を表示しています。' : '';
     if (!focus) return;
-    const target = $(focus) || $('#play') || $('#center') || $('#list h2') || $('#comparison h2');
+    let target = $(focus) || $('#play') || $('#center') || $('#list h2') || $('#comparison h2');
     if (!target) return;
+    const revealEvent = compact && 'mapEvent' in target.dataset;
+    if (revealEvent) target = $('#mapTitle');
+    if (target.disabled && target.dataset.step) target = $('#scene');
     if (target.tagName === 'H2') target.tabIndex = -1;
     target.focus({ preventScroll: true });
     if (focus === '#detail') {
@@ -89,7 +97,7 @@
       window.scrollTo(0, 0);
       if (focus === '#play' && compact) $('.transport').scrollIntoView({ block: 'start' });
       else target.scrollIntoView({ block: 'nearest' });
-    } else if ('mapEvent' in target.dataset && compact) {
+    } else if (revealEvent) {
       $('#mapHeading').scrollIntoView({ block: 'start' });
     } else target.scrollIntoView({ block: 'nearest' });
   }
@@ -98,7 +106,15 @@
   function save(method) {
     const url = new URL(location.href);
     url.hash = routes.toHash(state);
-    history[method]({ atlas: state }, '', url);
+    if (method === 'pushState') {
+      // A new branch discards the browser's forward entries.
+      for (const [key, progress] of interrupted) {
+        if (progress.depth >= state.depth) interrupted.delete(key);
+      }
+      entryId = null;
+    }
+    entryId ||= performance.timeOrigin + '-' + ++sequence;
+    history[method]({ atlas: state, entryId }, '', url);
   }
 
   function cancel() {
@@ -106,9 +122,13 @@
     timer = null;
   }
 
+  function remaining() {
+    return Math.max(.001, Math.min(1, (deadline - performance.now()) * state.speed / duration));
+  }
+
   function pause() {
     if (timer === null) return;
-    state.remaining = Math.max(.001, Math.min(1, (deadline - performance.now()) * state.speed / duration));
+    state.remaining = remaining();
     cancel();
     controls();
     save('replaceState');
@@ -187,7 +207,7 @@
     pause();
     const matches = searchReading(reading, query.value, state);
     results.innerHTML = matches.map(m => `<button data-go="${m.kind}" data-id="${esc(m.id)}" data-when="${esc(m.sceneId)}">
-      <b>${esc(m.title)}</b><small>${kindLabel[m.kind]} ・ ${m.date ? renderer.dated(m.date, m.sceneId) : renderer.stamp(m.sceneId)} ${esc(m.role)}</small></button>`).join('')
+      <b>${esc(m.title)}</b><small>${kindLabel[m.kind]} ・ ${m.date ? renderer.dated(m.date, m.sceneId) : renderer.stamp(m.sceneId)} ${esc(m.role)} ${m.reviewStatus ? renderer.warning(m) : ''}</small></button>`).join('')
       || '<p>一致する項目がありません。</p>';
     results.hidden = false;
     results.scrollTop = 0;
@@ -287,10 +307,16 @@
     save('replaceState');
   });
   function restore(saved, focus) {
+    if (timer !== null) interrupted.set(entryId, { depth: state.depth, remaining: remaining() });
     cancel();
+    entryId = history.state?.entryId;
     closeResults();
     query.value = '';
     state = saved ? routes.restore(saved) : routes.fromHash(location.hash);
+    if (state.view === 'map' && interrupted.has(entryId)) {
+      state.remaining = interrupted.get(entryId).remaining;
+      interrupted.delete(entryId);
+    }
     render(focus ? state.view === 'map' ? '#play' : state.edge >= 0 ? '#detail' : '#center' : null);
     save('replaceState');
   }

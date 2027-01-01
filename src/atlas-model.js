@@ -20,8 +20,23 @@
     ['edo-castle-surrender', ['former-bakufu', 'new-government']]
   ]);
 
-  const personNode = ({ id, sceneId, display: title, factionId, role, evidence, intro, introEvidence }) =>
-    ({ kind: 'person', id, sceneId, title, factionId, role, evidence, intro, introEvidence });
+  // A period can cover developments in more than one scene. Keep its full
+  // label and endpoints, and give the current detail its own wording.
+  const phases = new Map([
+    ['交渉・条約', ['1854-treaty', '交渉']], ['協力から対立', ['1858-ansei', '協力']],
+    ['勅許・公武合体', ['1862-bunkyu', '勅許問題']], ['接近・提携', ['1866-satcho', '接近']],
+    ['鳥羽・伏見から会津戦争', ['1868-tohoku', '鳥羽・伏見']],
+    ['国書受領・条約交渉', ['1854-treaty', '国書受領']],
+    ['将軍家の継承競争と補佐', ['1862-bunkyu', '将軍家の継承競争']],
+    ['公武合体の婚姻', ['1862-bunkyu', '婚姻の申入れ']]
+  ]);
+  // The January period includes ties named for the subsequent Edo surrender
+  // negotiations or the Koyo Chinbutai. Date the episode separately.
+  const edoEpisodes = new Set(['江戸開城の事前交渉', '駿府会談', '徳川家への寛典嘆願', '甲陽鎮撫隊から流山へ']);
+
+  const affiliationLabels = { field: '活動分野', origin: '出身藩', related: '関連する藩', member: '所属' };
+  const personNode = ({ id, sceneId, display: title, factionId, affiliation, role, evidence, intro, introEvidence }) =>
+    ({ kind: 'person', id, sceneId, title, factionId, affiliation, role, evidence, intro, introEvidence });
   const factionNode = ({ kind, id, sceneId, name: title, evidence, turningPoint, intro, introEvidence }) =>
     ({ kind, id, sceneId, title, evidence, turningPoint, intro, introEvidence });
   const incidentNode = ({ id, sceneId, title, date, summary, evidence }) =>
@@ -116,11 +131,14 @@
           : factionNode(scope.factions.find(f => f.id === factionIds[value] && f.sceneId === when));
         const a = endpoint(r.a);
         const b = endpoint(r.b);
+        const phase = phases.get(r.label);
+        const pointLabel = phase && index < order.get(phase[0]) ? phase[1] : r.label;
+        const episodeId = edoEpisodes.has(r.label) ? '1868-edo' : null;
         edges.push({
           target: a.id === id ? b : a, category: 'period', sceneId: when,
           startId: history.scenes[r.start].id, endId: history.scenes[r.end]?.id ?? null,
           label: r.type || (r.label && r.label.length <= 5 ? r.label : '勢力関係'),
-          detail: r.label, evidence: r.evidence,
+          detail: r.label, pointLabel, episodeId, evidence: r.evidence,
           direction: r.direction || 'none', from: a.title, to: b.title
         });
       }
@@ -130,15 +148,14 @@
       const members = scope.people.filter(p => personal ? p.id === id : p.factionId === id);
       members.sort((a, b) => Number(current(b)) - Number(current(a)) || order.get(b.sceneId) - order.get(a.sceneId));
       for (const p of members) {
-        const key = JSON.stringify([p.id, p.display, p.factionId, p.role, p.evidence]);
+        const key = JSON.stringify([p.id, p.display, p.factionId, p.affiliation, p.role, p.evidence]);
         if (seen.has(key)) continue;
         seen.add(key);
         const group = scope.factions.find(f => f.id === p.factionId && f.sceneId === p.sceneId);
-        const field = group.kind === 'field';
-        const label = field ? '活動分野' : '所属';
+        const label = affiliationLabels[p.affiliation];
         edges.push({
           target: personal ? factionNode(group) : personNode(p),
-          category: field ? 'field' : 'member', label, detail: p.role || label,
+          category: p.affiliation, label, detail: p.role || label,
           sceneId: p.sceneId, evidence: p.evidence, from: p.display, to: group.name
         });
       }
@@ -173,5 +190,5 @@
     return { resolve, defaultScene };
   }
 
-  return { createAtlasModel };
+  return { createAtlasModel, affiliationLabels };
 }));

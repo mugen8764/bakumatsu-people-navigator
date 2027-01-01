@@ -145,3 +145,48 @@ test('a field offers activity classifications only and an unavailable center pro
   assert.equal(missing.center, null);
   assert.deepEqual(missing.edges, []);
 });
+
+test('the two sides of a domain link preserve origin, return to membership and activity fields', () => {
+  let origins = 0;
+  for (const [index, scene] of data.scenes.entries()) {
+    for (const person of data.people) {
+      const [start, end] = person.activeRange;
+      if (index < start || index > end) continue;
+      const status = data.scenes.slice(start, index + 1).map(s => person.statuses[s.id]).filter(Boolean).at(-1);
+      if (status?.factionRelation !== 'origin') continue;
+      const name = status.faction || person.defaultFaction;
+      const group = factions[name];
+      const options = { sceneId: scene.id };
+      const p = resolve('person', person.id, options);
+      const f = resolve('faction', group, options);
+      assert.equal(p.center.affiliation, 'origin');
+      assert.equal(p.edges.find(e => e.target.id === group).label, '出身藩');
+      assert.equal(f.edges.find(e => e.target.id === person.id).label, '出身藩');
+      origins++;
+    }
+  }
+  assert.equal(origins, 11);
+  for (const id of ['ryoma','nakaoka']) {
+    assert.equal(resolve('person', id, { sceneId: '1867-taisei' }).center.affiliation, 'member');
+  }
+  for (const id of ['arimura','yoshida-toshimaro']) {
+    assert.equal(resolve('person', id, { sceneId: '1860-sakurada' }).center.affiliation, 'related');
+  }
+  assert.equal(resolve('person', 'yoshida-toshimaro', { sceneId: '1862-bunkyu' }).center.affiliation, 'member');
+  assert.equal(resolve('person', 'ine').center.affiliation, 'field');
+});
+
+test('current labels are independent of period labels and January is distinct from the Edo surrender', () => {
+  for (const mode of ['current','history']) {
+    const view = resolve('faction', 'satsuma', { sceneId: '1865-choshu', mode });
+    const tie = view.edges.find(e => e.target.id === 'choshu' && e.sceneId === view.scene.id);
+    assert.equal(tie.pointLabel, '接近');
+    assert.equal(tie.detail, '接近・提携');
+    const bakufu = resolve('faction', 'bakufu', { sceneId: '1858-ansei', mode });
+    assert.equal(bakufu.edges.find(e => e.target.id === 'imperial-court').pointLabel, '勅許問題');
+    const yamaoka = resolve('person', 'yamaoka', { sceneId: '1868-toba', mode });
+    const talks = yamaoka.edges.find(e => e.detail === '駿府会談');
+    assert.equal(talks.startId, '1868-toba');
+    assert.equal(talks.episodeId, '1868-edo');
+  }
+});
