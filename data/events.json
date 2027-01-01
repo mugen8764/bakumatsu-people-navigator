@@ -1458,6 +1458,118 @@
       ]
     },
     {
+      "id": "harris-arrival-1856",
+      "sceneId": "1858-ansei",
+      "title": "ハリスの下田着任",
+      "date": "1856年8月21日（安政3年7月21日・旧暦）",
+      "readingDate": "1856年7月21日（旧暦）",
+      "scope": "通商条約に先立つ下田への赴任",
+      "summary": "1854年の日米和親条約で、米国船は下田で水や食料を補給できるようになった。ここに米国総領事ハリスが赴任した。条約の改定を交渉する任務も担っていた。",
+      "stakes": "米国船への補給に加え、日本との貿易をどう始めるか。",
+      "turningPoint": "翌1857年、ハリスは江戸城で将軍徳川家定に会った。",
+      "participants": [
+        {
+          "personId": "harris",
+          "displayName": "ハリス",
+          "role": "米国総領事兼条約改定全権委員",
+          "involvement": "onsite",
+          "side": "米国",
+          "summary": "下田に駐在し、通商条約の締結を目指して幕府と交渉した。",
+          "evidence": {
+            "sourceIds": [
+              "mofa_harris_credentials"
+            ],
+            "reviewStatus": "verified"
+          }
+        }
+      ],
+      "relations": [],
+      "placeIds": [
+        "shimoda"
+      ],
+      "evidence": {
+        "sourceIds": [
+          "mofa_treaty_1854",
+          "mofa_harris_credentials",
+          "tokyo_library_harris_audience"
+        ],
+        "reviewStatus": "verified"
+      }
+    },
+    {
+      "id": "harris-audience-1857",
+      "sceneId": "1858-ansei",
+      "title": "ハリスの将軍謁見",
+      "date": "1857年12月7日（安政4年10月21日・旧暦）",
+      "readingDate": "1857年10月21日（旧暦）",
+      "scope": "江戸城での謁見",
+      "summary": "下田に着任した米国総領事ハリスは、江戸城本丸の大広間で第13代将軍・徳川家定に会った。",
+      "stakes": "ハリスは米国との通商条約を結ぶよう、幕府に働きかけていた。",
+      "turningPoint": "翌1858年に結ばれた日米修好通商条約の内容をハリスと交渉したのは、幕府の井上清直と岩瀬忠震だった。",
+      "participants": [
+        {
+          "personId": "harris",
+          "displayName": "ハリス",
+          "role": "米国総領事",
+          "involvement": "onsite",
+          "side": "米国",
+          "summary": "江戸城で将軍家定に謁見した。",
+          "evidence": {
+            "sourceIds": [
+              "mofa_harris_credentials",
+              "tokyo_library_harris_audience"
+            ],
+            "reviewStatus": "verified"
+          }
+        },
+        {
+          "personId": "iesada",
+          "displayName": "徳川家定",
+          "role": "第13代将軍",
+          "involvement": "onsite",
+          "side": "幕府",
+          "summary": "江戸城本丸の大広間でハリスの謁見を受けた。",
+          "evidence": {
+            "sourceIds": [
+              "tokyo_library_harris_audience",
+              "dictionary_iesada"
+            ],
+            "reviewStatus": "verified"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "id": "audience-harris-iesada",
+          "aPersonId": "harris",
+          "bPersonId": "iesada",
+          "direction": "forward",
+          "label": "将軍に謁見",
+          "description": "ハリスが家定に会ったときの関係。条約の交渉や調印とは区別する。",
+          "evidence": {
+            "sourceIds": [
+              "mofa_parkes_escort",
+              "tokyo_library_harris_audience"
+            ],
+            "reviewStatus": "verified"
+          }
+        }
+      ],
+      "placeIds": [
+        "edo"
+      ],
+      "evidence": {
+        "sourceIds": [
+          "mofa_harris_credentials",
+          "mofa_parkes_escort",
+          "tokyo_library_harris_audience",
+          "dictionary_iesada",
+          "mofa_treaty_1858"
+        ],
+        "reviewStatus": "verified"
+      }
+    },
+    {
       "id": "commercial-treaty-1858",
       "sceneId": "1858-ansei",
       "title": "日米修好通商条約の調印",
@@ -2976,7 +3088,7 @@
       "sceneId": "1868-edo",
       "title": "江戸開城の交渉と引き渡し",
       "date": "1868年3月9〜14日交渉、4月11日引き渡し（旧暦）",
-      "summary": "山岡鉄舟の事前交渉を経て勝海舟と西郷隆盛が会談し、江戸総攻撃が中止された。翌月、江戸城が引き渡された。",
+      "summary": "山岡鉄舟の事前交渉を経て勝海舟と西郷隆盛が会談し、江戸総攻撃が中止された。翌月、江戸城が引き渡された。交渉の背景では、天璋院と静寛院宮（和宮）が徳川家の存続に向けて協力した。",
       "stakes": "徳川家の処分や武装解除の条件を詰めながら、旧幕臣の反発と江戸での大規模な戦闘をどう避けるかが問われた。",
       "turningPoint": "城は引き渡されたが、徳川側の全員が降伏したわけではない。榎本らの抵抗は続き、江戸開城は戊辰戦争の終結ではなかった。",
       "scope": "駿府での事前交渉、江戸での会談、その後に残った対立",
@@ -3067,6 +3179,37 @@
             "reviewStatus": "verified",
             "note": "開城への協力を背景的関与として掲載。3月13・14日の勝・西郷会談への同席や、具体的な会計処理を推測しない。"
           }
+        },
+        {
+          "personId": "tenshoin",
+          "displayName": "天璋院",
+          "side": "徳川家",
+          "role": "薩摩藩への嘆願",
+          "involvement": "context",
+          "summary": "江戸総攻撃を前に、薩摩藩に徳川家の存続を求めた。",
+          "evidence": {
+            "sourceIds": [
+              "ibusuki_atsuhime",
+              "chiyoda_edo_surrender_petitions"
+            ],
+            "reviewStatus": "verified"
+          }
+        },
+        {
+          "personId": "kazunomiya",
+          "displayName": "静寛院宮",
+          "side": "徳川家",
+          "role": "天皇家への嘆願",
+          "involvement": "context",
+          "summary": "家茂の死後、静寛院宮と号した和宮は、朝廷に手紙を送り徳川家の存続を求めた。",
+          "evidence": {
+            "sourceIds": [
+              "ndl_kazunomiya_petition",
+              "chiyoda_edo_surrender_petitions",
+              "ndl_portrait_kazunomiya_detail"
+            ],
+            "reviewStatus": "verified"
+          }
         }
       ],
       "relations": [
@@ -3138,7 +3281,10 @@
         "sourceIds": [
           "sumida_katsu_edo_surrender",
           "archives_enomoto_1867",
-          "fukuroi_minato_ichio"
+          "fukuroi_minato_ichio",
+          "ibusuki_atsuhime",
+          "ndl_kazunomiya_petition",
+          "chiyoda_edo_surrender_petitions"
         ],
         "reviewStatus": "verified"
       }
@@ -5266,6 +5412,46 @@
       }
     },
     {
+      "id": "satsuma-mission-1865",
+      "sceneId": "1865-choshu",
+      "title": "薩摩藩の英国留学生・視察員派遣",
+      "date": "1865年",
+      "scope": "薩英戦争から英国での学びへ",
+      "summary": "薩英戦争で英国の力を知った薩摩藩は、五代才助の提案を受け入れた。西洋の文化を取り入れて藩を近代化するため、留学生15人と視察員4人が羽島から英国へ向かった。",
+      "stakes": "生麦事件をきっかけに、1863年には薩摩藩と英国艦隊が鹿児島で戦った。その相手から何を学ぶか。",
+      "turningPoint": "一行は欧州で学んだことや現地の情報を薩摩藩に書き送った。",
+      "participants": [
+        {
+          "personId": "godai-tomoatsu",
+          "displayName": "五代才助",
+          "role": "派遣の提案者・視察員",
+          "involvement": "onsite",
+          "side": "薩摩藩",
+          "summary": "五代才助（のちの友厚）は留学生の派遣を藩に上申し、自らは視察員の一人として渡英した。",
+          "evidence": {
+            "sourceIds": [
+              "kagoshima_uk_mission",
+              "ichikikushikino_mission_roster"
+            ],
+            "reviewStatus": "verified"
+          }
+        }
+      ],
+      "relations": [],
+      "placeIds": [
+        "hashima"
+      ],
+      "evidence": {
+        "sourceIds": [
+          "kagoshima_satsuei",
+          "kagoshima_uk_mission",
+          "ichikikushikino_mission_roster",
+          "kagoshima_hashima_departure"
+        ],
+        "reviewStatus": "verified"
+      }
+    },
+    {
       "id": "yokosuka-1865",
       "sceneId": "1865-choshu",
       "title": "横須賀製鉄所の建設開始",
@@ -5646,7 +5832,7 @@
       "title": "亀山社中と武器・船の調達",
       "date": "1865年の社中結成から1866年旧暦1月の長次郎死去まで",
       "scope": "1865年の亀山社中結成から、慶応2年（1866）旧暦1月の近藤長次郎死去までの調達活動。",
-      "summary": "龍馬らが長崎に亀山社中を結成。周旋役の長次郎は長州向けにグラバーから小銃を買い付け、ユニオン号購入にも尽力した。",
+      "summary": "1865年、坂本龍馬らは薩摩藩や長崎の豪商の支援を受け、長崎で亀山社中を結成した。社中の近藤長次郎は長州藩のためにグラバーから小銃を買い付け、ユニオン号の購入にも力を尽くした。",
       "stakes": "政治交渉を支えた武器や船は、誰が商人との取引を進めて調達したのか。",
       "turningPoint": "小銃や船の調達を周旋した長次郎は、慶応2年（1866）旧暦1月14日に亡くなった。",
       "participants": [
@@ -5656,10 +5842,11 @@
           "role": "亀山社中を結成",
           "involvement": "decision",
           "side": "亀山社中",
-          "summary": "同志と亀山社中を結成し、銃器取引・輸送・航海訓練などを進めた。",
+          "summary": "薩摩藩や長崎の豪商に支えられ、同志と亀山社中を結成。銃器取引・輸送・航海訓練などを進めた。",
           "evidence": {
             "sourceIds": [
-              "nagasaki_shachu_kaientai"
+              "nagasaki_shachu_kaientai",
+              "ndl_kameyama_trade"
             ],
             "reviewStatus": "verified"
           }
@@ -5716,7 +5903,8 @@
       "evidence": {
         "sourceIds": [
           "ryoma_kondo_chojiro",
-          "nagasaki_shachu_kaientai"
+          "nagasaki_shachu_kaientai",
+          "ndl_kameyama_trade"
         ],
         "reviewStatus": "verified",
         "note": "事件内の日付は社中結成から長次郎死去までの期間。親scene1865へ個別取引完了年を固定しない。"

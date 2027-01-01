@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 180" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f6eed9"/><stop offset="1" stop-color="#e3dbbe"/></linearGradient>
+    <pattern id="water" width="75" height="9" patternUnits="userSpaceOnUse">
+      <path d="M3 2h39m6 0h6M21 7h45" stroke="#f9ebcd" opacity=".55" fill="none"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 4 7 0" stroke="#f1e5c6" opacity=".22"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h440v180H0z"/>
+  <circle cx="333" cy="62" r="33" fill="#c85739"/>
+  <path d="M251 47h64m-97 4h80m52 14h87m-57 6h48M99 106h105m-17-6h46" fill="none" stroke="#fff6dd" stroke-width="3" stroke-linecap="round"/>
+  <path fill="#8da9a5" d="m0 128 82-6 45-14 11 2 20-5 15 3 24-13 13 4 7-3 25 7 52-25 17 4 12-7 55 13 37-25 25 10v80H0z"/>
+  <path fill="#486f78" d="M40 155l110-25 45-13 17 3 24-10 12 2 30-20 16-5 9-11 15-2 11-9 12 4 6-3 10 12 21 7 22 19 40 12v40z"/>
+  <path fill="#e6dbb9" d="m250 128 79-63-6 15-6 1-15 14-9 3zm85-56 6-3 16 30-16-18-4 4-8 21z"/>
+  <path fill="url(#hatch)" d="M120 149l109-33 46-18 54-33 15 6 34 14 62 41v25z"/>
+  <path fill="#254c5c" d="m440 91-30 12-13-1-33 10-42 19-63 5-23 10 204 6z"/>
+  <path fill="#648e92" d="M0 141h440v39H0z"/><path fill="url(#water)" d="M0 141h440v39H0z"/>
+  <path fill="#173e50" d="M0 123l41 4 28 9 21-1 37 8 56 4 37 9-49 2-115-2 76 7 16 5 32 3 75 9H0zM440 149l-40 4-14 6-33 4-13 10-38 7h138z"/>
+  <path fill="#ffeacf" d="M262 143v-25l-12 25zm2 0v-17l8 17z"/>
+  <path fill="#14364a" d="M244 145h31l-6 4h-20z"/>
+  <path d="M206 67q6-4 12 2 3-6 11-6m-3 16q5-4 10 0 2-4 8-5m-50-17q4-2 8 1 1-4 7-4" fill="none" stroke="#365261" stroke-width="1.6"/>
+</svg>

@@ -34,8 +34,8 @@
       "title": "国際子ども図書館「薩長同盟」",
       "url": "https://www.kodomo.go.jp/yareki/theme/theme_04.html",
       "note": "国際子ども図書館の教育用解説を確認。展示画像の原史料全文を精読した扱いにはしない。",
-      "locator": "薩長同盟2・4・5（禁門の変の敗北と第一次征討命令、盟約当事者・仲介・龍馬の裏書、第二次征討と薩摩不参加）",
-      "contentCheckedAt": "2026-10-01"
+      "locator": "薩長同盟2・4・5（禁門の変の敗北と第一次征討命令、盟約当事者・仲介・龍馬の裏書、第二次征討と薩摩不参加）。同1の政変と七卿落ち",
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "kyohaku_kido_ryoma_letter",
@@ -101,7 +101,9 @@
       "id": "chiyoda_edo_surrender_petitions",
       "title": "千代田区「江戸から東京へ・江戸城無血開城から東京の新たな幕開け」",
       "url": "https://www.city.chiyoda.lg.jp/koho/kuse/koho/pressrelease/h30/h3009/h300905-2.html",
-      "note": "江戸総攻撃を前に、天璋院が薩摩藩へ、皇女和宮が天皇家へ幕府・徳川家に関する嘆願を行った経緯。"
+      "note": "江戸総攻撃を前に、天璋院が薩摩藩へ、皇女和宮が天皇家へ幕府・徳川家に関する嘆願を行った経緯。",
+      "locator": "「江戸城から皇居へ」第1段落（総攻撃を前にした薩摩藩・天皇家への嘆願）",
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "ndl_treaty_1854_text",
@@ -169,7 +171,7 @@
       "url": "https://library.pref.yamaguchi.lg.jp/meijiishin/201407/",
       "note": "図書館の展示解説を確認。紹介される1913年の実歴談・1952年の画報の本文を精読した扱いにはしない。進発論を個々人の動機や直接指揮へ広げない。",
       "locator": "「禁門の変、勃発」本文第1〜4段落（旧暦7月19日の戦闘、進発論・慎重論、久坂・入江の死、大火）",
-      "contentCheckedAt": "2026-10-01"
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "kyoto_kinmon",
@@ -231,7 +233,7 @@
       "url": "https://www2.city.kyoto.lg.jp/somu/rekishi/fm/ishibumi/html/hu061.html",
       "note": "京都市の史跡解説。大坂城にいた慶喜の上洛決定と旧幕府軍の進軍を確認。慶喜自身の前線配置や個別の命令内容は示さない。",
       "locator": "冒頭の解説：大坂城の慶喜、薩摩討伐の上洛決定、正月3日の鳥羽・伏見街道への進軍と衝突",
-      "contentCheckedAt": "2026-10-01"
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "yamaguchi_nishiki_flag",
@@ -305,9 +307,9 @@
       "id": "fukui_sanai_shungaku",
       "title": "福井市立郷土歴史博物館「橋本左内と安政の大獄」",
       "url": "https://history-museum.city.fukui.lg.jp/tenji/tenran/taigoku.html",
-      "note": "福井藩主松平春嶽と橋本左内による将軍継嗣問題への関与。",
+      "note": "福井藩主松平春嶽と橋本左内による将軍継嗣問題への関与。「三、安政の大獄と橋本左内」で1858年の謹慎とその後の処分を区別。",
       "locator": "展示構成「国事奔走時代の橋本左内」～「橋本左内の最期と吉田松陰」",
-      "contentCheckedAt": "2026-07-31"
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "kochi_taisei_hokan",
@@ -379,7 +381,7 @@
       "url": "https://www.ndl.go.jp/portrait/datas/217/index.html",
       "note": "1854年の下田での海外密航未遂、松下村塾での門人教育、1859年の安政の大獄による刑死。",
       "locator": "解説：佐久間象山に砲術・蘭学を学ぶ、1854年下田米艦への乗り込み拒絶と投獄、1859年安政の大獄で刑死",
-      "contentCheckedAt": "2026-09-27"
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "iwaki_kazunomiya",
@@ -433,7 +435,7 @@
       "url": "https://www.pref.kagoshima.jp/ab23/pr/gaiyou/rekishi/bakumatu/satuei.html",
       "note": "戦闘の経過と被害に用いる。戦後の藩論の変化を直ちに全面的な親英・倒幕へ転じたことと同一視しない。",
       "locator": "「薩英戦争」本文：生麦事件後の要求拒否、英国艦隊7隻、旧暦7月2日の交戦と城下・集成館の被害",
-      "contentCheckedAt": "2026-10-01"
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "kyoto_shinsengumi_history",
@@ -468,8 +470,8 @@
       "title": "国立国会図書館「幕末・明治初期の商社誕生に関わった人々」",
       "url": "https://www.ndl.go.jp/portrait/pickup/029/",
       "note": "1865年の亀山社中設立、薩摩藩の支援、薩摩名義による長州向け小銃・蒸気船購入。 国立国会図書館の現代の展示解説。「同盟につながったといわれる」という説明を、単一の直接原因や会談当日の行動として断定しない。",
-      "locator": "「亀山社中と兵庫商社」第1段落（1865年の設立・薩摩の支援、坂本の会長就任、薩摩名義での長州向け小銃・蒸気船購入）",
-      "contentCheckedAt": "2026-10-01"
+      "locator": "「亀山社中と兵庫商社」第1段落（1865年の設立、薩摩藩や長崎の豪商の支援、薩摩名義の長州向け購入、海援隊への改名）",
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "ndl_satcho_alliance_research",
@@ -623,7 +625,7 @@
       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/akebono/04.html",
       "note": "1854年のペリー再来航、幕府代表との調印、日米和親条約の主要条項。",
       "locator": "「4．日米和親条約（複製）」本文第1段落",
-      "contentCheckedAt": "2026-07-31"
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "hiroshima_abe_opening",
@@ -660,16 +662,16 @@
       "title": "萩市「吉田松陰・文 略年譜」",
       "url": "https://www.city.hagi.lg.jp/site/humi-hanamoyu/h9366.html",
       "note": "吉田松陰の士籍削除、1853年の黒船目撃、1854年の下田密航未遂と野山獄収容。",
-      "locator": "年譜1851年佐久間象山入門、1854年3月27日金子重之助と下田米艦乗り込み失敗・10月24日野山獄収容",
-      "contentCheckedAt": "2026-09-27"
+      "locator": "年譜1851年象山入門、1852年12月9日士籍削除、1853年6月4日黒船目撃、1854年3月27日下田の米艦・10月24日野山獄収容",
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "ibusuki_atsuhime",
       "title": "国立国会図書館国際子ども図書館「篤姫／天璋院」",
       "url": "https://www.kodomo.go.jp/yareki/person/person_01.html",
-      "note": "斉彬の養女となったこと、薩摩を離れ1856年に家定の正室となったこと、家定没後に天璋院と名のり大奥に暮らし続けたこと。",
+      "note": "斉彬の養女となったこと、薩摩を離れ1856年に家定の正室となったこと、家定没後に天璋院と名のり大奥に暮らし続けたこと。1868年、静寛院宮とともに徳川家存続に尽力したこと。",
       "locator": "「将軍の御台所」第1・2段落、「徳川家存続のために」第1・2段落",
-      "contentCheckedAt": "2026-10-29"
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "kagoshima_library_atsuhime_names",
@@ -700,16 +702,16 @@
       "title": "外務省「ハリス信任状」",
       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/akebono/10.html",
       "note": "ハリスの総領事兼条約改定全権委員就任、将軍謁見と日米修好通商条約締結に向けた外交。",
-      "locator": "「10．ハリス信任状」本文第1・2段落",
-      "contentCheckedAt": "2026-07-31"
+      "locator": "「10．ハリス信任状」第1段落（赴任の新旧暦・肩書と家定への謁見）、第2段落（昇格）",
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "mofa_treaty_1858",
       "title": "外務省「日米修好通商条約」",
       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/akebono/09.html",
       "note": "ハリス、堀田・井上・岩瀬の交渉、勅許問題、井伊の決断、調印日と条約の内容。",
-      "locator": "展示史料9「日米修好通商条約」",
-      "contentCheckedAt": "2026-09-12"
+      "locator": "展示史料9「日米修好通商条約」井上・岩瀬の任命から未勅許の調印、条約の内容まで",
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "fukui_bakumatsu_chronicle",
@@ -803,7 +805,9 @@
       "id": "kwansei_kawaji_letter",
       "title": "関西学院大学図書館「安田定則宛川路利良書翰」",
       "url": "https://library.kwansei.ac.jp/archives/meijiseiji/pages/26980_TC-4_42.html",
-      "note": "所蔵書簡の人物解説に記された、川路利良の1864年禁門の変での戦闘と1869年兵具奉行任命。"
+      "note": "所蔵書簡の人物解説に記された、川路利良の1864年禁門の変での戦闘と1869年兵具奉行任命。",
+      "locator": "「川路利良」の人物略歴冒頭（薩摩藩士族、禁門の変、西郷の評価、兵具奉行）",
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "jacar_kido_detail",
@@ -907,7 +911,7 @@
       "url": "https://www.city.matsudo.chiba.jp/tojo/rekishikan_shoukai/rekishi/nenpyou/1837-1869.html",
       "note": "戸定歴史館が編纂した年表。今回確認した慶喜欄は禁裏御守衛総督・摂海防禦指揮の就任・辞任と禁門の変での諸藩指揮。同じ元治元年7月19日の昭武欄にある一橋家床几隊との日華門守備は慶喜へ転用しない。 昭武の渡欧と慶喜の国内での活動、国書提出の記載を追加確認。年表の元号・月日をそのまま参照し、国書原案と提出本文の一致や配慮要請の対象・内容は裏付けない。",
       "locator": "年表の慶喜欄：元治元年3月25日・7月19日、慶応2年7月31日。既存確認範囲：慶応3年12月9日〜慶応4年2月12日。追加確認範囲：慶応3年昭武欄1月11日・3月24日、慶喜欄3月28日・3月29日（出港・国書提出・大坂城での謁見）",
-      "contentCheckedAt": "2026-10-18"
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "kagoshima_saigo_kikuchi",
@@ -978,8 +982,8 @@
       "title": "京都市「木戸孝允神道碑・碑文の大意」",
       "url": "https://www2.city.kyoto.lg.jp/somu/rekishi/fm/ishibumi/html/hi145_abst.html",
       "note": "京都市による後世の顕彰碑の大意。禁門前後の行動を確認したが、当日の戦闘参加・個別指揮や動機は補わない。碑文の価値評価や後年の功績を事件当時の直接記録と同一視しない。",
-      "locator": "「碑文の大意」元治元年7月の段落（軽挙への戒め、敗戦後の京都潜伏・但馬逃走、帰藩と木戸準一郎への改名）。既存確認範囲：慶応2年6月まで",
-      "contentCheckedAt": "2026-10-01"
+      "locator": "「碑文の大意」元治元年7月の段落（軽挙への戒め、敗戦後の京都潜伏・但馬逃走、帰藩と木戸準一郎への改名）。既存確認範囲：慶応2年6月まで。「碑文の大意」文久3年の三条らの賛同・退京",
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "hagi_takasugi_1862",
@@ -1152,8 +1156,8 @@
       "title": "鹿児島県立図書館「これまでの貴重資料展・島津久光」",
       "url": "https://www.library.pref.kagoshima.jp/honkan/86d3f6348d59231317789859dc609bbd/page1",
       "note": "島津久光が国父として藩政の実権を握ったことと、1864年に西郷を沖永良部島から呼び戻して禁門の変・第一次長州征伐にあたらせた経緯。",
-      "locator": "「斉彬と久光・忠義の時代」内「島津久光」人物解説：忠義の父・国父・藩政の実権。出典表示は『鹿児島大百科事典』",
-      "contentCheckedAt": "2026-10-01"
+      "locator": "「斉彬と久光・忠義の時代」内「島津久光」人物解説：忠義の父・国父・藩政の実権。出典表示は『鹿児島大百科事典』。元治元年の西郷召還と禁門の変",
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "kagoshima_sources_1864",
@@ -1357,7 +1361,7 @@
       "url": "https://www.pref.kagoshima.jp/ab23/pr/gaiyou/rekishi/bakumatu/sattyo.html",
       "note": "1866年の薩長盟約、坂本龍馬・中岡慎太郎による仲介、京都の小松帯刀邸で小松・西郷・木戸が盟約を結んだこと。 黎明館による現代の解説。前年の支援と1866年の会談を区別し、仲介者を会談当事者へ置き換えない。",
       "locator": "本文全3段落（和解の仲介、前年の出兵拒否・武器汽船購入の斡旋、京都の小松邸における小松・西郷・木戸の盟約）",
-      "contentCheckedAt": "2026-10-01"
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "archives_enomoto_1867",
@@ -1407,7 +1411,7 @@
       "url": "https://www.ndl.go.jp/portrait/datas/6156",
       "note": "仁孝天皇第8皇女、14代将軍徳川家茂への降嫁、1866年の家茂死去後の出家と静寛院宮号、戊辰戦争期の江戸攻撃中止・徳川家存続への尽力。",
       "locator": "生没年・別称・「解説」、肖像1枚目",
-      "contentCheckedAt": "2026-09-12"
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "nagareyama_shinsengumi_1868",
@@ -1727,11 +1731,11 @@
     },
     {
       "id": "mofa_parkes_escort",
-      "title": "外務省「外交史料Q&A 幕末期」パークス襲撃",
+      "title": "外務省「外交史料Q&A 幕末期」ハリスの謁見・パークス襲撃",
       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/qa/bakumatsu_01.html",
-      "note": "1868年3月23日の襲撃、後藤象二郎らの護衛、天皇謁見。",
-      "locator": "「1868年、駐日英国公使パークスが京都で日本人に襲われた事件」",
-      "contentCheckedAt": "2026-09-12"
+      "note": "謁見日は質問文による。回答が案内する『続通信全覧』原本は未確認。別項で1868年3月23日の襲撃、後藤象二郎らの護衛、天皇謁見。",
+      "locator": "1857年の「謁見の様子」の質問文（新旧暦・当事者）と回答、1868年のパークス襲撃の質問と回答",
+      "contentCheckedAt": "2026-12-19"
     },
     {
       "id": "bunka_commercial_signers",
@@ -2455,10 +2459,10 @@
     },
     {
       "id": "dictionary_iesada",
-      "title": "山川日本史小辞典・日本人名大辞典「徳川家定」（コトバンク）",
+      "title": "山川日本史小辞典・日本大百科全書ほか「徳川家定」（コトバンク）",
       "url": "https://kotobank.jp/word/%E5%BE%B3%E5%B7%9D%E5%AE%B6%E5%AE%9A-104676",
-      "locator": "山川日本史小辞典・デジタル版日本人名大辞典の生没年、将軍在職、家祥の名、継嗣決定",
-      "contentCheckedAt": "2026-09-25",
+      "locator": "山川日本史小辞典ほかの将軍在職・家祥の名・継嗣決定、日本大百科全書の1857年10月のハリス引見",
+      "contentCheckedAt": "2026-12-19",
       "note": "将軍宣下の月日は辞典間で異なるため年単位にとどめ、死去と発喪を区別する。"
     },
     {
@@ -2778,7 +2782,7 @@
       "title": "高知県立坂本龍馬記念館「近藤長次郎邸跡」",
       "url": "https://ryoma-kinenkan.jp/place/2018/02/post-37.html",
       "locator": "近藤長次郎邸跡本文：1838年出生・饅頭屋長次郎・1862年勝海舟入門・亀山社中周旋役の小銃買付とユニオン号購入・慶応2年1月14日没",
-      "contentCheckedAt": "2026-09-27",
+      "contentCheckedAt": "2026-12-19",
       "note": "幼少期の龍馬との親交は推測なので採用しない。死因の動機説明と伝聞の発言は採用しない。"
     },
     {
@@ -2802,7 +2806,7 @@
       "title": "長崎市公式観光サイト「長崎市亀山社中記念館」",
       "url": "https://www.at-nagasaki.jp/spot/1047",
       "locator": "本文冒頭の1865年結成・武器取引・輸送・航海訓練、および「海援隊」節の1867年設立と約規・隊士陸奥陽之助",
-      "contentCheckedAt": "2026-09-27",
+      "contentCheckedAt": "2026-12-19",
       "note": "本文は小銃・ユニオン号購入を1866年とする。長次郎の解説は取引年を特定しないため、事件は1865年の社中結成から1866年旧暦1月の長次郎死去までの期間を示す。"
     },
     {
@@ -3452,6 +3456,62 @@
       "note": "シーボルトと娘のイネ（稲）が再会した年と場所を確認。開業年は示していない。",
       "locator": "第1章「だが，公式の立場での日本再訪は実現せず」で始まる段落の1859年の長崎再上陸と父娘の再会",
       "contentCheckedAt": "2026-12-15"
+    },
+    {
+      "id": "kagoshima_uk_mission",
+      "title": "鹿児島県「英国留学生の渡英」",
+      "url": "https://www.pref.kagoshima.jp/ab23/pr/gaiyou/rekishi/bakumatu/eikoku.html",
+      "note": "派遣の背景と五代の上申、薩摩藩の判断、出発地と目的地。",
+      "locator": "本文第1・2段落（薩英戦争の衝撃、上申書、1865年の19人の渡英）",
+      "contentCheckedAt": "2026-12-19"
+    },
+    {
+      "id": "ichikikushikino_mission_roster",
+      "title": "いちき串木野市「日本の黎明を築いた薩摩藩英国留学生」第4回",
+      "url": "https://www.city.ichikikushikino.lg.jp/seisaku3/shise/koho/koho/documents/120620.pdf#page=3",
+      "note": "渡航した19人の内訳。出航時の名と変名、帰国後の名を区別する。",
+      "locator": "3頁「留学生一行の決定」冒頭と「留学生・視察員名簿」の五代の行（出航時は才助、帰国後は友厚）",
+      "contentCheckedAt": "2026-12-19"
+    },
+    {
+      "id": "ndl_godai_profile",
+      "title": "国立国会図書館「あの人の直筆」五代友厚",
+      "url": "https://www.ndl.go.jp/jikihitsu/part2/s6_1/",
+      "note": "基本名の読み、生没年、薩摩藩士の家に生まれ藩命で渡欧したこと。",
+      "locator": "第2部第6章「実業家」五代友厚の見出しと略歴（書簡101の前）",
+      "contentCheckedAt": "2026-12-19"
+    },
+    {
+      "id": "kagoshima_hashima_departure",
+      "title": "鹿児島県観光連盟「薩摩藩英国留学生渡欧の地」",
+      "url": "https://www.kagoshima-kankou.com/guide/10891",
+      "note": "羽島の代表点。実際の船の位置までは示さない。",
+      "locator": "冒頭の羽島漁港（浜中港）からの渡航、基本情報と掲載地図の中心点",
+      "contentCheckedAt": "2026-12-19"
+    },
+    {
+      "id": "tokyo_library_harris_audience",
+      "title": "東京都立図書館「黒船が来た！」江戸城本丸御殿の図録解説",
+      "url": "https://archive.library.metro.tokyo.lg.jp/da/detail?tilcod=0000000002-00006420",
+      "note": "旧暦の日付、謁見した双方と会場。図面自体は1845年の御殿を示す。",
+      "locator": "資料解説のうち2010文化財ウィーク図録23頁冒頭（安政4年10月21日、本丸大広間）",
+      "contentCheckedAt": "2026-12-19"
+    },
+    {
+      "id": "ndl_kazunomiya_petition",
+      "title": "国立国会図書館国際子ども図書館「和宮／静寛院宮」",
+      "url": "https://www.kodomo.go.jp/yareki/person/person_09.html",
+      "note": "和宮が朝廷に手紙を送り、天璋院とともに徳川家の存続を訴えたこと。",
+      "locator": "「徳川家の存続を願う」戊辰戦争中の手紙の段落",
+      "contentCheckedAt": "2026-12-19"
+    },
+    {
+      "id": "ndl_history_shoin",
+      "title": "国立国会図書館国際子ども図書館「吉田松陰」",
+      "url": "https://www.kodomo.go.jp/yareki/person/person_26.html",
+      "note": "1854年の下田での申し出と拒否。",
+      "locator": "「黒船で密航を計画」第1・2段落",
+      "contentCheckedAt": "2026-12-19"
     }
   ]
 }

@@ -181,6 +181,42 @@
       }
     }
 
+    function renderIncidents() {
+      const incidents = [];
+      const leadup = [];
+      for (const item of domain.incidentsAt(state.scene)) {
+        if (item.id === 'harris-arrival-1856' || item.id === 'harris-audience-1857') leadup.push(item);
+        else incidents.push(item);
+      }
+      if (incidentScene !== state.scene) incidentsExpanded = false;
+      incidentScene = state.scene;
+
+      const first = leadup.length ? incidents : incidents.slice(0, 2);
+      const more = leadup.length ? leadup : incidents.slice(2);
+      const label = leadup.length ? '通商条約までの経緯' : `ほか${more.length}件`;
+      const toggleText = () => incidentsExpanded ? '閉じる' : label;
+      const incidentButton = item => {
+        const year = leadup.includes(item) ? (item.date.match(/^\d{4}年/)?.[0] || item.date) + '　' : '';
+        return `<button type="button" class="button" data-scene-incident="${esc(item.id)}">${esc(year + item.title)} <span aria-hidden="true">→</span></button>`;
+      };
+      const buttons = more.map(incidentButton).join('');
+      const extra = leadup.length
+        ? `<div class="scene-leadup" role="group" aria-labelledby="sceneLeadupTitle"><span id="sceneLeadupTitle">${label}</span>${buttons}</div>`
+        : buttons;
+      const row = $('#sceneIncidents');
+      row.hidden = !first.length && !more.length;
+      row.innerHTML = `<span>この時期の事件 <small>全${incidents.length}件</small></span><div class="scene-incident-buttons">${first.map(incidentButton).join('')}
+        ${more.length ? `<button id="sceneIncidentsToggle" type="button" class="button scene-incidents-toggle" aria-expanded="${incidentsExpanded}" aria-controls="sceneIncidentMore">${toggleText()}</button>
+          <div id="sceneIncidentMore" class="scene-incident-more" data-expanded="${incidentsExpanded}">${extra}</div>` : ''}</div>`;
+      $('#sceneIncidentsToggle')?.addEventListener('click', event => {
+        incidentsExpanded = !incidentsExpanded;
+        event.currentTarget.setAttribute('aria-expanded', String(incidentsExpanded));
+        event.currentTarget.textContent = toggleText();
+        $('#sceneIncidentMore').dataset.expanded = String(incidentsExpanded);
+      });
+      $$('[data-scene-incident]').forEach(button => button.addEventListener('click', () => actions.openEvent(button.dataset.sceneIncident)));
+    }
+
     function renderScene() {
       const scene = shared.scene();
       if (!sceneControlsInitialized) {
@@ -203,19 +239,7 @@
       $('#sceneCounts').innerHTML = `<span class="count">人物 ${domain.activePeople(state.scene).length}</span><span class="count">勢力・分野 ${domain.activeFactionNames(state.scene).length}</span><span class="count">関係 ${domain.activeRelations(state.scene).length}</span><span class="count">${esc(event.category)}</span>${shared.reviewBadge(scene.evidence)}`;
       $('#sceneInsights').innerHTML = scene.insights.map(insight => `<div class="insight">${esc(insight)}</div>`).join('');
       renderSceneAtGlance(event, scene);
-      const incidents = domain.incidentsAt(state.scene);
-      if (incidentScene !== state.scene) incidentsExpanded = false;
-      incidentScene = state.scene;
-      $('#sceneIncidents').hidden = !incidents.length;
-      const incidentButton = item => `<button type="button" class="button" data-scene-incident="${esc(item.id)}">${esc(item.title)} <span aria-hidden="true">→</span></button>`;
-      $('#sceneIncidents').innerHTML = `<span>この時期の事件 <small>全${incidents.length}件</small></span><div class="scene-incident-buttons">${incidents.slice(0, 2).map(incidentButton).join('')}${incidents.length > 2 ? `<button id="sceneIncidentsToggle" type="button" class="button scene-incidents-toggle" aria-expanded="${incidentsExpanded}" aria-controls="sceneIncidentMore">${incidentsExpanded ? '閉じる' : `ほか${incidents.length - 2}件`}</button><div id="sceneIncidentMore" class="scene-incident-more" data-expanded="${incidentsExpanded}">${incidents.slice(2).map(incidentButton).join('')}</div>` : ''}</div>`;
-      $('#sceneIncidentsToggle')?.addEventListener('click', event => {
-        incidentsExpanded = !incidentsExpanded;
-        event.currentTarget.setAttribute('aria-expanded', String(incidentsExpanded));
-        event.currentTarget.textContent = incidentsExpanded ? '閉じる' : `ほか${incidents.length - 2}件`;
-        $('#sceneIncidentMore').dataset.expanded = String(incidentsExpanded);
-      });
-      $$('[data-scene-incident]').forEach(button => button.addEventListener('click', () => actions.openEvent(button.dataset.sceneIncident)));
+      renderIncidents();
       renderSceneChanges(event);
       renderScenePeople(event);
       renderSceneFactions(event);

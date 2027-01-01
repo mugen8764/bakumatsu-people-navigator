@@ -103,7 +103,9 @@
     });
   }
 
-  function createMapRenderer(context, mapData) {
+  function createMapRenderer(context) {
+    let mapData;
+    let latest;
     const { $, $$, actions, data, domain, shared, state } = context;
     const esc = shared.escapeHtml;
 
@@ -208,7 +210,16 @@
       return { event, ids, person };
     }
 
+    function loadMap() {
+      const script = $('#mapDataScript');
+      if (script.src) return;
+      script.type = '';
+      script.onload = script.onerror = init;
+      script.src = script.dataset.src;
+    }
+
     function init() {
+      mapData = window.BM_MAP;
       if (!mapData) {
         $('#mapStatus').textContent = '地図データを読み込めませんでした。地点一覧は利用できます。';
         return;
@@ -243,7 +254,7 @@
           actions.syncRoute('push');
         });
         state.mapReady = true;
-        if (state.view === 'map') render();
+        if (state.view === 'map') draw(latest);
       } catch (error) {
         state.mapReady = false;
         state.map = null;
@@ -253,12 +264,18 @@
     }
 
     function render() {
-      const { event, ids, person } = renderInfo();
-      if (!ids.includes(state.selectedPlace)) state.selectedPlace = '';
+      latest = renderInfo();
+      if (!latest.ids.includes(state.selectedPlace)) state.selectedPlace = '';
       if (!state.mapReady) {
         updatePlaceSelection(state.selectedPlace);
+        loadMap();
         return;
       }
+      draw(latest);
+    }
+
+    // Loading the coastline must not replace the focused place in the list.
+    function draw({ event, ids, person }) {
       const personIds = new Set((person?.places || []).filter(id => ids.includes(id)));
       const eventIds = new Set(event.places.filter(id => ids.includes(id)));
       let personHtml = '';
@@ -334,7 +351,7 @@
       applyMapViewport();
     }
 
-    return { init, render };
+    return { render };
   }
 
   return { createMapRenderer, layoutMapLabels, mapViewBoxForPoint, projectMapCoord };

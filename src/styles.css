@@ -96,9 +96,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .person-incident>.button,.scene-incidents .button{max-width:100%;white-space:normal;text-align:left}
 .person-incident h3{margin-bottom:4px}
 .person-incident .source-disclosure summary,.person-incident .source-disclosure[open] summary{color:var(--text)}
-.scene-incidents{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;padding:0}
+.scene-incidents,.scene-leadup{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;padding:0}
+.scene-leadup{flex-basis:100%}
 .scene-incidents .button{min-height:24px;padding:3px 8px;font-size:.76rem;line-height:1.45}
-.scene-incidents>span{font-size:.8rem;color:var(--muted)}
+.scene-incidents>span,.scene-leadup>span{font-size:.8rem;color:var(--muted)}
 .scene-incident-more{display:contents}
 .scene-incident-buttons{display:contents}
 .scene-incidents .scene-incidents-toggle{display:none}

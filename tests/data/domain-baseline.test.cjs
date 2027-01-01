@@ -17,7 +17,7 @@ test('scene-level counts stay at the current display baseline', () => {
   }));
 
   assert.deepEqual(counts, [
-    { scene: '1853-blackships', people: 15, factions: 5, relations: 7 },
+    { scene: '1853-blackships', people: 15, factions: 5, relations: 6 },
     { scene: '1854-treaty', people: 23, factions: 6, relations: 9 },
     { scene: '1858-ansei', people: 38, factions: 7, relations: 32 },
     { scene: '1860-sakurada', people: 45, factions: 6, relations: 31 },
@@ -25,7 +25,7 @@ test('scene-level counts stay at the current display baseline', () => {
     { scene: '1863-joi', people: 56, factions: 7, relations: 35 },
     { scene: '1863-aug18', people: 55, factions: 7, relations: 31 },
     { scene: '1864-kinmon', people: 63, factions: 7, relations: 31 },
-    { scene: '1865-choshu', people: 65, factions: 9, relations: 31 },
+    { scene: '1865-choshu', people: 66, factions: 9, relations: 31 },
     { scene: '1866-satcho', people: 59, factions: 10, relations: 33 },
     { scene: '1866-expedition', people: 57, factions: 7, relations: 27 },
     { scene: '1867-taisei', people: 63, factions: 10, relations: 24 },
